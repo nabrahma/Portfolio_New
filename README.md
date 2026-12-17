@@ -1,101 +1,60 @@
-# NB—OS · portfolio
+# Nabaskar Brahma · portfolio
 
-Nabaskar Brahma's portfolio: UX/UI case studies and 3D renders.
+A product design portfolio: research-led case studies, and the products I designed and then built in code.
 
-**Concept: Surface / Underground.** The hero is a stippled point-cloud world: a field, a cloud band, and a person at a CRT. Scrolling sinks the camera down the CRT's cable through the soil, past five layers that preview who I am and what I do (design, motion, 3D), to the archive, a file drawer of case studies. Below that are a desktop of draggable windows, a 3D film strip and a mailroom where visitors leave a letter.
+**Concept: one night at the cinema.** The home page is told like a film: the nb ident and a title card, now showing (a holographic Y2K ticket for each case study; clicking tears the stub and the project's colour opens into the case study), an intermission, B-sides (graphic design as a 3D ring), after hours (3D), behind the scenes, and one footer with the contact pond. Full system in [DESIGN.md](DESIGN.md).
 
-Stack: Astro 5 (static) · GSAP + ScrollTrigger + SplitText · Lenis · Three.js · Geist / Geist Mono / Departure Mono / Caveat.
+Stack: Astro 5 (static) · Instrument Serif, Geist, Geist Mono · GSAP ScrollTrigger + Lenis smooth scroll (both off with reduced motion) · GSAP page transitions (a curtain that starts covered on the next page), Draggable + Inertia for things you can pick up.
 
 ## Run it
 
-```
+```sh
 npm install
 npm run dev        # http://localhost:4321
 npm run build      # static site in dist/
 npm run preview
 ```
 
-Deploy `dist/` anywhere static: Vercel, Netlify, Cloudflare Pages or GitHub Pages. Set `site` in `astro.config.mjs` to your domain first.
+Deploy `dist/` to any static host (Vercel, Netlify, Cloudflare Pages). `site` in `astro.config.mjs` is your domain.
+
+## What's on the home page
+
+1. **Opening titles.** The nb mark and “Design, now showing” in a big serif; letters turn italic under the cursor. Project cards, a ticket stub and shapes float around it, placed on a 1600 × 900 frame that scales with the smaller side of the screen so nothing ever lands on anything else (`spots` and `bits` in `Hero.astro`; `m` = phone spot). The first scroll holds the opening still and pushes the camera in: one shared zoom from the centre, the title splits, then the reel slides up over it like a sheet. “Get your ticket” lands on ticket No. 01.
+2. **Now showing.** One holographic ticket per case study: Presently, Margin, Burrow, Focus Forest, ThriftUp, Portfolios, This portfolio.
+3. **Intermission + B-sides.** Graphic design as a 3D ring of cards: T-shirts (on a shirt), a poster, logos, channel art and an album cover. Scroll, drag or tab to turn it; tap to enlarge.
+4. **After hours.** 3D renders scattered around a pinned title; link to all of them at `/3d`.
+5. **Behind the scenes.** About, how I work, three credits (experience, award, education).
+6. **Footer (every page).** The contact pond, a pile of shapes, links.
+
+## Editing
+
+| What | Where |
+| --- | --- |
+| Projects: order, card colour, line bullets, problem, what I did, outcome, proof numbers, links, which pictures the card shows | `src/data/projects.ts` |
+| A case study's full page | `src/pages/work/<slug>.astro` (parts in `src/components/case/`, layout in `src/layouts/CaseStudy.astro`) |
+| Graphic design covers | `src/data/graphics.ts` (images in `src/assets/graphics/`; `kind: 'T-shirt'` puts a design on a shirt) |
+| 3D renders | `src/data/three-d.ts` |
+| Name, email, socials, status line | `src/data/site.ts` |
+| Tokens and type | `src/styles/global.css` |
+| Shapes (striped circles, checker bands…) | `src/components/Shape.astro` |
+| The nb mark | `src/components/Mark.astro` (favicon: `public/favicon.svg`) |
+| Footer, contact form and the pile of shapes | `src/components/Footer.astro` |
+| Something you can pick up and throw | add `data-drag` to it (`src/scripts/drag.ts`) |
+
+To hide a project from every list but keep its page, set `hidden: true`. Ruko, Lathe, What if and Berth are hidden this way. Every number on the site must be stated on its case page or in the project's repo, and must be an outcome, not a count of effort.
 
 ## Before you publish
 
-| Where | What |
-| --- | --- |
-| `src/data/site.ts` | Done: email, socials, education, résumé link. |
-| `.env` | Done locally. Add `PUBLIC_WEB3FORMS_KEY` on your host too (see below). |
-| `astro.config.mjs` | Done: `site` is https://portfolio-nabaskarbrahma.vercel.app. Change it if the domain changes, then run `npm run resume`. |
-| `src/pages/work/margin.astro`, `ruko.astro`, `berth.astro` | Done: `FIGMA` holds each prototype link. Check that the files are set to "Anyone with the link can view". |
-| `src/data/projects.ts`, `src/pages/work/thriftup.astro` | Done: ThriftUp is 2024, solo. |
-| What if | Optional: replace `public/video/*-preview.webm` with Figma screen recordings. |
+- [ ] **Testimonials:** ask your Hygge Energy manager, or a mentor, for one or two lines. (`testimonials` in `site.ts` is not shown anywhere yet; tell Claude where you want them.)
+- [ ] **AI:** the "This portfolio" case study says the site was built by directing AI coding agents. Check you're happy with that wording; add a line to other case studies only where it's true.
+- [ ] **Résumé:** it still lists the older project set. Update `src/data/resume.ts` (add Presently, Burrow, Lathe and the OSS PRs), then `npm run resume`.
+- [ ] **Web3Forms:** set `PUBLIC_WEB3FORMS_KEY` on your host. Without it, the contact form opens the visitor's mail app.
+- [ ] **What if:** its subhead says "No video", but the page plays preview videos. Reword one or the other.
 
-## Letters (the mailroom)
+## Letters and the résumé
 
-Letters are sent with [Web3Forms](https://web3forms.com), which is free, needs no backend, and delivers to whichever inbox you register. Create an access key there, then add it to `.env`:
+`/letter` still renders letters sent from the old mailroom. The résumé works as before: content in `src/data/resume.ts`, and `npm run resume` prints an ATS-safe PDF to `public/`.
 
-```
-PUBLIC_WEB3FORMS_KEY=your-key
-```
+## Research notes
 
-Set the same variable on your host (Vercel/Netlify env settings) and rebuild. Each email has the plain text plus a link to `/letter#…`, which redraws the letter exactly as it was written: handwriting, doodle and stamp. The whole letter is packed into the link, so nothing is stored anywhere.
-
-Without a key, the site falls back to `mailto:` if `email` is set in `site.ts`. Otherwise it tells the visitor the mailroom isn't connected.
-
-## Résumé
-
-`src/data/resume.ts` holds the content; `/resume` renders it as a plain one-column page, and
-
-```
-npm run resume     # build → print /resume to public/Nabaskar-Brahma-UX-Resume.pdf with headless Edge/Chrome → build
-```
-
-The PDF is ATS-safe by construction: one column, a system font embedded as real text (no Type3 glyphs), no ligatures, standard headings, every link also written out. Before sending, open it, select all, paste into Notepad: everything should read in order. The research behind it is in `../reports/UX intern resume for Google.md`.
-
-## 3D work
-
-The 17 renders live in `src/assets/3d/` and are listed in `src/data/three-d.ts` (title, alt text, and whether they're `featured`).
-
-- **Home:** the `featured` renders run as a pinned film strip that moves sideways as you scroll (`src/components/home/World3D.astro`).
-- **/3d:** all renders as a contact sheet. Clicking one opens a full-screen viewer that works with arrow keys, swipe and Esc. `/3d#cafe` opens that render directly, which is how the home strip links in.
-
-To add one: drop the image in `src/assets/3d/`, import it at the top of `three-d.ts`, and add an entry. `year` and `tools` are optional and show under the title when set.
-
-## Updating case studies
-
-Case-study assets come from the sibling project folders and their handoff zips:
-
-```
-npm run assets     # re-extracts Margin, Ruko, ThriftUp, Motion zips + Berth/assets into src/assets/work
-```
-
-Page copy lives in `src/pages/work/*.astro`, built from shared components in `src/components/case/`.
-
-## Map
-
-```
-src/
-  data/          site.ts (personal), projects.ts (archive), stamps.ts (pixel stamps), three-d.ts
-  layouts/       Base.astro (menu bar, status bar, cursor, wipes), CaseStudy.astro
-  components/
-    home/        Boot, Hero, Descent, Archive (drawer + list), Desktop, World3D, Mailroom
-    case/        Sec, Shot, Quote, Stats, Bars, Flipbook
-  scripts/
-    core.ts      Lenis + GSAP setup
-    world.ts     the Three.js point-cloud world
-    home.ts      boot, scroll → camera, drawer, windows
-    pixels.ts    theme flood (minesweeper edge) and page wipes
-    reveal.ts    split headings, counters, pixel-resolving images, scramble
-    cursor.ts    grid-snapped cursor and trail
-    letter*.ts   composer, renderer, viewer
-    ascii.ts     the letter-drawn donut
-    sound.ts     synthesized UI sounds (off by default)
-  styles/        global.css (tokens), case.css
-```
-
-## Accessibility and motion
-
-- `prefers-reduced-motion`: no smooth scroll, no boot, no wipes or floods, and the world is still.
-- Every image carries the alt text from its handoff. Specimen panels stay light in dark mode, because the graphics are drawn for paper.
-- The drawer's real folders are links in tab order; on phones the drawer becomes a list.
-- The custom cursor only runs on fine pointers.
-
-Fonts: Departure Mono © Helena Zhang, SIL OFL 1.1 (`public/fonts/DepartureMono-LICENSE.txt`). Geist and Caveat are OFL, via Fontsource.
+`.handoff/research/*.md` hold the source facts for each case study, gathered from the repos and live apps.

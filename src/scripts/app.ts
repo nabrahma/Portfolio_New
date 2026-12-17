@@ -1,156 +1,111 @@
-import { initScroll, lenis, scrollToTarget, ScrollTrigger, $, $$ } from './core';
-import { initCursor } from './cursor';
-import { initLinks, themeFlood, wipeIn } from './pixels';
-import { initReveals } from './reveal';
-import { setSound, soundOn, sfx } from './sound';
-import { site } from '../data/site';
+// Every page: smooth scroll + ScrollTrigger, the nav (hide on scroll down, reading progress),
+// section spy, light reveals, and fitting big titles. Page-specific code loads lazily.
+import { initMotion, gsap, reduced } from './motion';
+import { initTransitions, enterDelay } from './transition';
+import { initDrag } from './drag';
+
+const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
+const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => Array.from(r.querySelectorAll<T>(s));
 
 export async function boot() {
-  const openedAt = scrollY; // where the browser put us, before anyone has had a chance to scroll
-  initScroll();
-  initCursor();
-  initLinks();
-  initTray();
-  initClock();
-  initAnchors();
-  initReveals();
+  initMotion();
+  initTransitions();
+  initNav();
+  initNavSpy();
+  initRv();
+  initFitMax();
 
   const page = document.documentElement.dataset.page;
-  // home holds the arrival cover until the world and pins are built (it fires nb:ready)
-  const ready = page === 'home'
-    ? new Promise((r) => addEventListener('nb:ready', r, { once: true }))
-    : document.fonts?.ready;
-  wipeIn(ready);
-  // where this page opens: a #section, the spot you left (back/forward), or the top
-  Promise.race([ready, new Promise((r) => setTimeout(r, 2500))]).then(() => land(openedAt));
-  addEventListener('pagehide', () => sessionStorage.setItem(scrollKey(), String(Math.round(scrollY))));
+  if (page === 'case') enterCase();
   if (page === 'home') (await import('./home')).initHome();
-  else initReadMeter();
+  if ($('[data-pond]')) (await import('./contact')).initContact();
+  initDrag();
+  if ($('[data-proto],[data-skip]')) (await import('./protos')).initProtos();
+  if ($('[data-reveal],[data-count],[data-bars],[data-flip]')) (await import('./reveal')).initReveals();
   if ($('[data-ascii]')) (await import('./ascii')).initAscii();
   if ($('[data-letter-view]')) (await import('./letter-view')).initLetterView();
-
-  // images without dimensions or late fonts can shift layout
-  document.fonts?.ready.then(() => ScrollTrigger.refresh());
-  addEventListener('load', () => ScrollTrigger.refresh());
 }
 
-function initTray() {
-  const html = document.documentElement;
-  const theme = $('#theme-toggle');
-  const label = $('.theme-label');
-  const sync = () => { if (label) label.textContent = html.dataset.theme === 'dark' ? 'dark' : 'light'; };
-  sync();
-  theme?.addEventListener('click', (e) => {
-    const r = theme.getBoundingClientRect();
-    const x = (e as MouseEvent).clientX || r.left + r.width / 2;
-    const y = (e as MouseEvent).clientY || r.top + r.height / 2;
-    themeFlood(x, y, () => {
-      const next = html.dataset.theme === 'dark' ? 'light' : 'dark';
-      html.dataset.theme = next;
-      localStorage.setItem('nb-theme', next);
-      sync();
-      dispatchEvent(new CustomEvent('nb:theme'));
-    });
+/* a case study opens: the header rises line by line and the cover unmasks, as the curtain lifts */
+function enterCase() {
+  if (reduced) return;
+  const lines = $$('.cs-hero > *');
+  const cover = $('.cs-cover__panel');
+  const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, delay: enterDelay });
+  tl.from(lines, { y: 48, autoAlpha: 0, duration: 1.1, stagger: 0.07 });
+  if (cover) tl.from(cover, { clipPath: 'inset(18% 8% 0% 8% round 28px)', y: 60, duration: 1.3, clearProps: 'clipPath' }, 0.2);
+}
+
+/* the bar gets a backdrop once you scroll, hides while you read down, returns when you scroll up */
+function initNav() {
+  const nav = $('[data-nav]');
+  const bar = $('[data-progress]');
+  if (!nav) return;
+  const showProgress = document.documentElement.dataset.page === 'case';
+  let last = scrollY;
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const y = scrollY;
+    nav.classList.toggle('is-solid', y > 24);
+    const down = y > last + 4;
+    const up = y < last - 4;
+    if (down && y > 320 && !nav.contains(document.activeElement)) nav.classList.add('is-hidden');
+    else if (up || y < 320) nav.classList.remove('is-hidden');
+    last = y;
+    if (bar && showProgress) {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+    }
+  };
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+  nav.addEventListener('focusin', () => nav.classList.remove('is-hidden'));
+  update();
+}
+
+/* the nav pill of the section in view (home only) */
+function initNavSpy() {
+  const links = $$<HTMLAnchorElement>('.nav__link');
+  const map = new Map<Element, HTMLAnchorElement>();
+  links.forEach((a) => {
+    const id = a.hash.slice(1);
+    const sec = id && a.pathname === location.pathname ? document.getElementById(id) : null;
+    if (sec) map.set(sec, a);
   });
-
-  const swatches = $$<HTMLButtonElement>('[data-phosphor-set]');
-  const setP = (p: string) => {
-    if (p === 'green') delete html.dataset.phosphor; else html.dataset.phosphor = p;
-    localStorage.setItem('nb-phosphor', p);
-    swatches.forEach((s) => s.setAttribute('aria-checked', String(s.dataset.phosphorSet === p)));
-    dispatchEvent(new CustomEvent('nb:theme'));
-  };
-  swatches.forEach((s) => s.setAttribute('aria-checked', String(s.dataset.phosphorSet === (html.dataset.phosphor ?? 'green'))));
-  swatches.forEach((s) => s.addEventListener('click', () => { setP(s.dataset.phosphorSet!); sfx.click(); }));
-
-  const snd = $('#sound-toggle');
-  const syncS = () => {
-    snd?.setAttribute('aria-pressed', String(soundOn()));
-    const st = snd?.querySelector('.tray-btn__state');
-    if (st) st.textContent = soundOn() ? 'on' : 'off';
-  };
-  syncS();
-  snd?.addEventListener('click', () => { setSound(!soundOn()); syncS(); sfx.boot(); });
+  if (!map.size) return;
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) map.get(e.target)?.classList.toggle('is-on', e.isIntersecting);
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  map.forEach((_, s) => io.observe(s));
 }
 
-function initClock() {
-  const el = $('#clock');
-  if (!el) return;
-  const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: site.timezone });
-  const tick = () => { el.textContent = fmt.format(new Date()); };
-  tick();
-  setInterval(tick, 15000);
+/* .rv: fade-up once, with an optional data-d delay (ms) */
+function initRv() {
+  const els = $$('.rv');
+  if (!els.length) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { els.forEach((e) => e.classList.add('is-in')); return; }
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) {
+      const el = e.target as HTMLElement;
+      setTimeout(() => el.classList.add('is-in'), Number(el.dataset.d ?? 0));
+      io.unobserve(el);
+    }
+  }, { rootMargin: '0px 0px -6% 0px' });
+  els.forEach((e) => io.observe(e));
 }
 
-function initAnchors() {
-  document.addEventListener('click', (e) => {
-    const a = (e.target as Element).closest<HTMLAnchorElement>('a[href*="#"]');
-    if (!a) return;
-    const url = new URL(a.href);
-    if (url.pathname !== location.pathname || !url.hash) return;
-    const target = byHash(url.hash);
-    if (!target) return;
-    e.preventDefault();
-    const dist = Math.abs(target.getBoundingClientRect().top) / innerHeight;
-    // no hash in the address bar: a reload should start at the top, not at this section
-    scrollToTarget(target, { duration: Math.min(4.2, 1 + dist * 0.5) });
+/* [data-fit-max]: a big title keeps its CSS size unless that would overflow its box */
+function initFitMax() {
+  const els = $$<HTMLElement>('[data-fit-max]');
+  if (!els.length) return;
+  const fit = () => els.forEach((el) => {
+    el.style.fontSize = '';
+    const box = el.parentElement!.clientWidth;
+    const w = el.scrollWidth;
+    if (w > box && w > 0) el.style.fontSize = `${(parseFloat(getComputedStyle(el).fontSize) * box * 0.99) / w}px`;
   });
-}
-
-// typing /#letters into the address bar while already on the page: glide there like a link would
-addEventListener('hashchange', () => {
-  const page = document.documentElement.dataset.page;
-  if (page === 'letter' || page === 'three-d') return;
-  const t = byHash(location.hash);
-  history.replaceState(null, '', location.pathname + location.search);
-  if (!t) return;
-  // the browser has already jumped; just nudge it clear of the menu bar, from where it really is
-  const y = t.getBoundingClientRect().top + scrollY - 36;
-  if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y);
-});
-
-// hashes like #1abc or #a%20b aren't valid selectors; look them up by id instead
-function byHash(hash: string) {
-  try { return document.getElementById(decodeURIComponent(hash.slice(1))); } catch { return null; }
-}
-
-const scrollKey = () => `nb-scroll:${location.pathname}`;
-
-function land(openedAt: number) {
-  const page = document.documentElement.dataset.page;
-  if (page === 'letter' || page === 'three-d') return; // their hashes carry data, not a place
-  const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-  const saved = Number(sessionStorage.getItem(scrollKey()));
-  const target: HTMLElement | number | null =
-    location.hash ? byHash(location.hash)
-    : nav?.type === 'back_forward' && saved > 0 ? saved
-    : 0;
-  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-  if (target === null) return;
-  if (target === 0) {
-    // the top: one quiet correction, never a second yank once someone has started scrolling
-    if (openedAt > 0) lenis ? lenis.scrollTo(0, { immediate: true, force: true }) : scrollTo(0, 0);
-    return;
-  }
-  const go = () => {
-    ScrollTrigger.refresh();
-    if (typeof target === 'number') {
-      if (lenis) lenis.scrollTo(target, { immediate: true, force: true });
-      else scrollTo(0, target);
-    } else scrollToTarget(target, { duration: 0.01 });
-  };
-  go();
-  // fonts or late images can still shift things; land again once settled
-  setTimeout(go, 400);
-}
-
-function initReadMeter() {
-  const m = $('#meter');
-  if (!m) return;
-  const upd = () => {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    m.textContent = String(Math.round((scrollY / Math.max(1, max)) * 100)).padStart(3, '0');
-  };
-  if (lenis) lenis.on('scroll', upd); else addEventListener('scroll', upd, { passive: true });
-  upd();
+  fit();
+  document.fonts?.ready.then(fit);
+  let t = 0;
+  addEventListener('resize', () => { clearTimeout(t); t = window.setTimeout(fit, 80); });
 }

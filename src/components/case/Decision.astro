@@ -1,0 +1,15 @@
+---
+// One design decision: what I chose and why, beside the picture that shows it.
+// <Decision n="01" title="Open on the answer">Why…<Shot slot="media" … /></Decision>
+interface Props { n: string; title: string; flip?: boolean }
+const { n, title, flip = false } = Astro.props;
+---
+
+<div class:list={['decision', { 'is-flip': flip }]} data-reveal>
+  <div class="decision__text">
+    <p class="decision__n">Decision {n}</p>
+    <h3 class="decision__t">{title}</h3>
+    <slot />
+  </div>
+  <div class="decision__media"><slot name="media" /></div>
+</div>

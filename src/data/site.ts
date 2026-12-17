@@ -4,7 +4,7 @@
 export const site = {
   name: 'Nabaskar Brahma',
   short: 'NB',
-  role: 'UX/UI designer',
+  role: 'UX, UI, product and graphic designer',
   roleNext: '3D generalist',
   location: 'India',
   timezone: 'Asia/Kolkata',
@@ -13,7 +13,7 @@ export const site = {
   education: 'ABV-Indian Institute of Information Technology and Management, Gwalior · Integrated B.Tech (IT) + MBA · graduating 2028',
   status: 'Open to Summer 2027 UX internships',
   description:
-    'Nabaskar Brahma: UX/UI designer. Research-led case studies in mobile, trust and safety, and learning products, plus motion and 3D.',
+    'Nabaskar Brahma: UX, UI, product and graphic designer. Seven case studies, plus graphic design and 3D.',
 
   // Public contact email (used for mailto links and as the letter fallback). Leave '' to hide.
   email: 'nabaskarbrahma1624@gmail.com',
@@ -28,6 +28,10 @@ export const site = {
   // Letters: create a free access key at https://web3forms.com with the inbox you want
   // letters delivered to, then put it in .env as PUBLIC_WEB3FORMS_KEY=xxxx
   web3formsKey: import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '',
+
+  // Real testimonials only (a manager, mentor or teammate, with their permission).
+  // The Proof section shows them when this list isn't empty.
+  testimonials: [] as { quote: string; name: string; role: string }[],
 };
 
 export type Site = typeof site;

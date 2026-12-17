@@ -1,0 +1,90 @@
+---
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import Sec from '../../components/case/Sec.astro';
+import Shot from '../../components/case/Shot.astro';
+import Decision from '../../components/case/Decision.astro';
+import Quote from '../../components/case/Quote.astro';
+import clean from '../../assets/work/burrow/screenshot.png';
+import hover from '../../assets/work/burrow/hover.png';
+import confirm from '../../assets/work/burrow/confirm.png';
+import explore from '../../assets/work/burrow/explore.png';
+import healthCrop from '../../assets/work/burrow/health-crop.png';
+import stamp from '../../assets/work/burrow/burrow-stamp.png';
+import social from '../../assets/work/burrow/social-preview.png';
+---
+
+<CaseStudy
+  slug="burrow"
+  headline="A cleaner should never make you guess."
+  meta={[
+    { k: 'Role', v: 'UX writing, interface design and code' },
+    { k: 'Timeline', v: 'Dec 2026, v1.0 and v1.1' },
+    { k: 'Platform', v: 'Windows 10 and 11' },
+    { k: 'Team', v: 'Solo' },
+  ]}
+  hero={clean}
+  heroKind="wide"
+  heroAlt="Burrow’s Clean tab on a black page under a cobalt stamp-style header. Rows list caches with SAFE or SLOW chips, sizes and what deleting each one costs. 15.11 GB is selected and the Clean selected button is magenta."
+  note="My own project. There was no user research and there is no usage data. The decisions below come from the reasoning in the repo."
+>
+  <Sec id="context" n="01" label="Context" title="A drive that fills up, and a tool you have to trust.">
+    <p class="t-lead">Burrow is for people on Windows 10 and 11 whose drives fill up. It fits developers best, because npm, pnpm, NuGet, Gradle, VS Code and Docker leave caches that run to many gigabytes.</p>
+    <p>The job is simple: get space back without breaking anything or losing something you can’t get back. The README says where most cleaners fail.</p>
+    <Quote cite="Burrow README">Most cleaners either show you a number and a big button, or a list of paths you have to research yourself. Burrow does neither.</Quote>
+    <Shot src={social} kind="graphic" alt="Burrow social card: a halftone mole stamp on the left beside a crop of the app window, with a postmark reading Recycle Bin undo by default." />
+  </Sec>
+
+  <Sec id="learned" n="02" label="The principle" title="Deleting is the one action you can’t take back, so the words matter most." band>
+    <p class="t-lead">With no research to lean on, I set one rule and tested every screen against it: before a click, the person should know what the item is, what deleting it costs, and how to undo it.</p>
+    <ul class="cs-notes">
+      <li><span><b>A number is not a reason.</b> “15 GB” tells you nothing about whether it is safe.</span></li>
+      <li><span><b>A path is not an answer.</b> Making people look up folders pushes the risk onto them.</span></li>
+      <li><span><b>A risk needs a word, not a score.</b> “72” means nothing. SAFE, SLOW, STUTTER and BY HAND each say what will happen.</span></li>
+    </ul>
+    <div class="cs-callout"><span class="k">Key insight</span><p>In a cleaner, UX writing is the safety feature. I wrote the words first, then drew the screens around them.</p></div>
+    <Shot src={healthCrop} kind="wide" alt="Part of Burrow’s Health tab. A line reads: Read-only. No RAM boosting, registry cleaning or Prefetch wiping: each of those makes Windows slower. Below it, tiles show a health score of 60 because the C drive is 96% full, CPU 25%, memory 73%, disk I/O, network and uptime." caption="The Health tab says what Burrow will not do: no RAM boosting, registry cleaning or Prefetch wiping, because each makes Windows slower." />
+  </Sec>
+
+  <Sec id="decisions" n="03" label="Key decisions" title="Four choices about words, defaults and safety.">
+    <Decision n="1" title="Every row says what it is and what deleting it costs">
+      <p>Hover a row and a card opens with four parts: what it is, what happens if you delete it, whether Select safe would pick it, and the exact folder it empties. I made this a rule for every new item in the contributor guide: the hover card is the only thing standing between a user and a mistake.</p>
+      <p>Costs are blunt. npm: “Your next npm install in each project downloads again. Nothing breaks. Needs internet.” NuGet: “OFFLINE BUILDS WILL FAIL until you are back online.”</p>
+      <Shot slot="media" src={hover} kind="wide" alt="Hover card over the npm cache row, 760 MB. It says SAFE, rebuilds on its own with no visible cost. What it is: tarballs npm keeps so repeat installs skip the network. If you delete it: your next npm install in each project downloads again, nothing breaks, needs internet. Picked by Select safe: yes. Empties 1 location, %LOCALAPPDATA%\npm-cache." />
+    </Decision>
+
+    <Decision n="2" title="Nothing is ticked, and Cancel is the default" flip>
+      <p>Select safe is a button you press, not a state you start in. Every confirmation puts focus on Cancel, so Enter never deletes. Permanent delete means typing the word DELETE.</p>
+      <p>The dialog says what will happen, then what you can do: “15.11 GB across 15 items will go to the Recycle Bin. History can put it all back.” Dialogs are drawn inside the window, so the voice stays the same.</p>
+      <Shot slot="media" src={confirm} kind="wide" alt="A dimmed Burrow window with a dialog titled Clean these caches. It says 15.11 GB across 15 items will go to the Recycle Bin and History can put it all back. A list shows items such as npm cache 760 MB and Chrome cache 1.40 GB. A note says anything changed in the last 24 hours is skipped. Buttons: Cancel, outlined, and Move to Recycle Bin, magenta." />
+    </Decision>
+
+    <Decision n="3" title="Show what it refuses to delete">
+      <p>The Explore tab lists a drive by size and labels the big files Burrow won’t touch, like the page file and the hibernation file. The FAQ gives the reason: you cannot fix what you cannot see.</p>
+      <p>The same idea runs through the safety rules. Some places are refused outright with no override: passwords, keys, wallets, your documents and core Windows folders. If everything you ticked is protected, the status says so: “Nothing deleted – everything ticked is protected.”</p>
+      <Shot slot="media" src={explore} kind="wide" alt="Burrow’s Explore tab on drive C. Folders are listed by size with share bars. Users is 131.10 GB at 46.6%, Windows 50.23 GB. pagefile.sys is labelled Page file and hiberfil.sys is labelled Hibernation file. A Burrow knows column says what caches a folder holds." />
+    </Decision>
+
+    <Decision n="4" title="Be honest about undo and the Recycle Bin" flip>
+      <p>Windows silently deletes for good anything too big for the bin. Burrow checks first and never falls back to a permanent delete behind your back. After a clean it reports two things separately: what moved to the bin, and whether free space really went up.</p>
+      <p>Every run is journaled, so History can put it back. Undo never overwrites a file that exists now: “Burrow never overwrites.”</p>
+      <Shot slot="media" src={stamp} kind="graphic" title="The Burrow mark" caption="A halftone mole surfacing in a ring." alt="Burrow logo: a halftone mole drawn as pink dots, surfacing inside a black ring with three small square handles and a short curved base." />
+    </Decision>
+  </Sec>
+
+  <Sec id="design" n="04" label="The design" title="A cobalt postage stamp on black.">
+    <p class="t-lead">The look supports the safety story. Dark page, cobalt for SAFE and the stamp, magenta for the one primary action and for anything selected.</p>
+    <Shot src={clean} kind="wide" title="Clean tab" caption="Seven tabs, numbered 01 to 07. The postmark at top counts what you have ticked, live." alt="Burrow’s Clean tab with a stamp header, a safety bar, and rows with SAFE or SLOW chips, sizes and the cost of deleting each. 15.11 GB is selected and Clean selected is magenta." />
+    <ul class="cs-notes">
+      <li><span><b>Risk is a chip,</b> so you can scan a long list.</span></li>
+      <li><span><b>The stamp turns magenta when Burrow runs as Administrator,</b> so elevated mode is something you can see.</span></li>
+      <li><span><b>A magenta chip also marks any protection you switched off,</b> such as Dry run or the 24-hour skip.</span></li>
+    </ul>
+  </Sec>
+
+  <Sec id="outcome" n="05" label="Outcome and next" title="Shipped and public. Hardly anyone has used it yet." band>
+    <p class="t-lead">Burrow v1.0 and v1.1 are on the releases page, both dated 5 Dec 2026. On 17 Dec 2026 the downloads total 7 and the repo has 1 star. I have no usage data and no user research, so I can’t say whether the hover card changes what people delete.</p>
+    <p><b>What I would measure next:</b> how often people press Cancel, how often they use Undo, and whether anyone unticks a row after reading its card. Those would show if the words work. I would also test the wording with five developers before adding features.</p>
+    <p><b>Built it too.</b> Because I wrote the code, the rules in the copy are the rules in the app. Cancel really is the default, nothing really is ticked, and the tests only ever run on throwaway folders, never real data.</p>
+    <div class="cs-callout"><span class="k">Lesson</span><p>For a risky tool, write the words first. Once each row had an honest cost, the layout and the defaults mostly followed.</p></div>
+  </Sec>
+</CaseStudy>

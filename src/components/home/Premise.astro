@@ -1,0 +1,18 @@
+---
+// A statement between scenes. Words light up as you scroll past (home.ts).
+interface Props { kicker: string; id?: string }
+const { kicker, id } = Astro.props;
+---
+
+<section class="premise" id={id}>
+  <p class="premise__k">{kicker}</p>
+  <p class="premise__t" data-words><slot /></p>
+</section>
+
+<style>
+  .premise { display: grid; justify-items: center; gap: 28px; padding: clamp(96px, 16vh, 200px) var(--pad); text-align: center; }
+  .premise__k { font: 500 12px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+  .premise__t { max-width: 22ch; font: 400 clamp(36px, 5.2vw, 84px)/1.04 var(--font-serif); letter-spacing: -0.01em; }
+  .premise__t :global(em) { color: var(--pink); }
+  .premise__t :global(.wd) { opacity: var(--o, 1); transition: opacity 0.2s linear; }
+</style>

@@ -1,0 +1,84 @@
+---
+// About: who I am in two lines, how I work as a line you read along, and three credits.
+import { site } from '../../data/site';
+const stops = [
+  { k: 'r', t: 'Listen', d: 'to what people actually say.' },
+  { k: 'p', t: 'Decide', d: 'the few rules the product must keep.' },
+  { k: 'i', t: 'Draw', d: 'the screens, then walk through them.' },
+  { k: 'c', t: 'Build', d: 'it, so the details survive.' },
+];
+const facts = [
+  { k: 'Experience', t: 'Product design intern', d: 'Hygge Energy · 2025–26' },
+  { k: 'Award', t: '1st prize, ThriftUp', d: 'Winter UI/UX Project Competition · 2024' },
+  { k: 'Education', t: 'B.Tech IT + MBA', d: 'ABV-IIITM Gwalior · 2028' },
+];
+---
+
+<section class="about" id="about" aria-labelledby="about-h">
+  <div class="wrap">
+    <div class="about__top">
+      <div><p class="about__k">Reel 4 · Behind the scenes</p><h2 id="about-h" class="t-display about__title">Hi, I’m<br /><em>Nabaskar.</em></h2></div>
+      <div class="about__text">
+        <p class="t-lead">UX, UI, product and graphic designer, studying an integrated B.Tech in IT and MBA at ABV-IIITM Gwalior.</p>
+        <p class="t-dim">I design for the moment someone gets stuck.</p>
+        <p class="about__links"><a class="link-u" href={site.resume}>Résumé</a>{site.socials.map((s) => <a class="link-u" href={s.href} target="_blank" rel="noopener">{s.label}</a>)}</p>
+      </div>
+    </div>
+
+    <div class="route" data-route>
+      <p class="route__label t-mono t-faint">How I work</p>
+      <ol class="route__stops">
+        {stops.map((s, i) => (
+          <li class="stop" style={`--i:${i}`}>
+            <span class={`ln ln--${s.k} stop__dot`} aria-hidden="true">{s.k.toUpperCase()}</span>
+            <p class="stop__t">{s.t}</p>
+            <p class="stop__d t-dim">{s.d}</p>
+          </li>
+        ))}
+      </ol>
+      <span class="route__track" aria-hidden="true"><span class="route__fill" data-route-fill></span></span>
+    </div>
+
+    <ul class="facts">
+      {facts.map((f) => (
+        <li class="rv"><span class="facts__k">{f.k}</span><b>{f.t}</b><span>{f.d}</span></li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .about { padding-top: clamp(110px, 14vw, 200px); }
+  .about__top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px clamp(32px, 6vw, 96px); align-items: end; }
+  .about__k { margin-bottom: 20px; font: 500 12px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+  .about__title { font-size: clamp(60px, 9.4vw, 160px); }
+  .about__title em { color: var(--lime); }
+  .about__text { display: grid; gap: 16px; max-width: 52ch; padding-bottom: 8px; }
+  .about__links { display: flex; flex-wrap: wrap; gap: 8px 20px; font-weight: 500; }
+
+  .route { position: relative; margin-top: clamp(64px, 8vw, 112px); }
+  .route__label { margin-bottom: 26px; }
+  .route__stops { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; position: relative; z-index: 1; }
+  .stop__dot { --s: 40px; box-shadow: 0 0 0 6px var(--bg); }
+  .stop__t { margin-top: 18px; font: 400 clamp(24px, 2.4vw, 32px)/1 var(--font-serif); letter-spacing: -0.01em; }
+  .stop__d { margin-top: 10px; font-size: 15.5px; line-height: 1.5; max-width: 28ch; }
+  .route__track { position: absolute; left: 20px; right: 0; top: calc(12px + 26px + 20px); height: 3px; background: var(--line-2); border-radius: 3px; }
+  .route__fill { position: absolute; inset: 0; background: linear-gradient(90deg, var(--l-r), var(--l-p) 33%, var(--l-i) 66%, var(--l-c)); border-radius: inherit; transform-origin: left; transform: scaleX(var(--p, 1)); }
+
+  .facts { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: clamp(64px, 8vw, 112px); }
+  .facts li { display: grid; align-content: start; gap: 10px; padding: 22px 22px 24px; border-radius: var(--r-md); background: linear-gradient(180deg, #20201e, var(--bg-2)); box-shadow: var(--bevel); }
+  .facts__k { font: 500 11px/1 var(--font-mono) !important; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3) !important; }
+  .facts b { margin-top: 8px; font: 400 clamp(26px, 2.4vw, 34px)/1.05 var(--font-serif); letter-spacing: -0.01em; }
+  .facts span { font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
+
+  @media (max-width: 900px) {
+    .about__top { grid-template-columns: minmax(0, 1fr); }
+    .route__stops { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-left: 60px; }
+    .stop { position: relative; }
+    .stop__dot { position: absolute; left: -60px; top: -4px; }
+    .stop__t { margin-top: 0; }
+    .route__track { left: 19px; right: auto; top: 46px; bottom: 0; width: 3px; height: auto; }
+    .route__fill { background: linear-gradient(180deg, var(--l-r), var(--l-p) 33%, var(--l-i) 66%, var(--l-c)); transform-origin: top; transform: scaleY(var(--p, 1)); }
+    .facts { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

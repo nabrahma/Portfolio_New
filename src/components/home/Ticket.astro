@@ -1,0 +1,126 @@
+---
+// A cinema ticket to one case study (Y2K holographic stock). Click tears the stub and the
+// project's colour opens out of the stamp into the case study (home.ts + transition.ts).
+import { getImage } from 'astro:assets';
+import { lineNames, type Project } from '../../data/projects';
+interface Props { p: Project; n: number }
+const { p, n } = Astro.props;
+const no = String(n).padStart(2, '0');
+const len = Math.max(...p.title.split(/\s+/).map((w) => w.length));
+const s = p.shots[0];
+const img = await getImage({ src: s.src, width: s.kind === 'phone' ? 420 : 760, format: 'webp' });
+// a barcode drawn from the title, so each ticket's is its own
+let x = 0;
+const bars: { x: number; w: number }[] = [];
+for (const ch of (p.slug + p.title + no).repeat(2)) {
+  const c = ch.charCodeAt(0);
+  const w = 1 + (c % 3);
+  bars.push({ x, w });
+  x += w + 1 + ((c >> 2) % 2);
+}
+---
+
+<a class={`tk is-${s.kind}`} href={`/work/${p.slug}`} style={`--tint:${p.tint}`} data-ticket data-tx-c={p.tint} data-tx-i={p.ink === 'light' ? '#f6f4ef' : '#14120f'} data-tx-t={p.title} data-tx-k={`Admit one · No. ${no}`} aria-label={`Case study ${no}: ${p.title}. ${p.oneLiner}`}>
+  <span class="tk__main">
+    <span class="tk__stamp"><span class="tk__stamp-in"><img src={img.src} width={img.attributes.width} height={img.attributes.height} alt="" loading="lazy" decoding="async" /></span><span class="tk__stamp-d">{p.year} · {no}</span></span>
+    <span class="tk__body">
+      <span class="tk__top"><span>Admit one</span><span>Case study No. {no}</span><span class="tk__marks" aria-hidden="true">+ ⌜⌟ +</span></span>
+      <span class="tk__title" style={`--len:${len}`}>{p.title}</span>
+      <span class="tk__line">{p.oneLiner}</span>
+      <span class="tk__fields">
+        <span><i>Screen</i>{p.kind}</span>
+        <span><i>Seat</i>{p.role}</span>
+        <span><i>Runtime</i>{p.runtime ?? 4} min read</span>
+      </span>
+    </span>
+    <span class="tk__vert" aria-hidden="true">Now showing · {p.year}</span>
+  </span>
+  <span class="tk__stub" aria-hidden="true">
+    <span class="tk__stub-k">No. {no}</span>
+    <span class="tk__stub-t" style={`--len:${len}`}>{p.title}</span>
+    <span class="tk__genre">{p.lines.map((l) => <span class={`ln ln--${l}`} title={lineNames[l]}>{l.toUpperCase()}</span>)}</span>
+    <svg class="tk__bar" viewBox={`0 0 ${x} 40`} preserveAspectRatio="none">{bars.map((b) => <rect x={b.x} width={b.w} height="40" />)}</svg>
+    <span class="tk__stub-go">Tear to enter →</span>
+  </span>
+</a>
+
+<style>
+  .tk {
+    --notch: 16px; --stubw: 24%;
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--stubw); width: min(100%, 1120px); color: #17161a;
+    filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.55));
+    transform-style: preserve-3d; transition: transform 0.5s var(--ease-out);
+    container-type: inline-size;
+  }
+  .tk__main, .tk__stub {
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(120% 140% at var(--mx, 30%) var(--my, 20%), rgb(255 255 255 / 0.65), transparent 45%),
+      linear-gradient(115deg, #e6eaff 0%, #fff1bf 22%, #ffd8ee 44%, #d2f2ff 66%, #efe7ff 86%, #fff6d0 100%);
+    background-size: 100% 100%, 220% 100%;
+    background-position: 0 0, var(--hx, 40%) 0;
+    box-shadow: var(--bevel-light);
+  }
+  /* grain + holographic sheen */
+  .tk__main::after, .tk__stub::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; opacity: 0.55;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .tk__main { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr) 28px; gap: clamp(16px, 2.4cqi, 32px); padding: clamp(16px, 2.4cqi, 28px); border-radius: 18px 6px 6px 18px; }
+  .tk__stub { display: grid; align-content: space-between; gap: 10px; padding: clamp(16px, 2.4cqi, 26px) clamp(14px, 2cqi, 22px); border-radius: 6px 18px 18px 6px; border-left: 2px dashed rgb(23 22 26 / 0.35); }
+  /* the notches where the stub tears off */
+  .tk::before, .tk::after { content: ''; position: absolute; z-index: 2; left: calc(100% - var(--stubw)); width: calc(var(--notch) * 2); height: calc(var(--notch) * 2); border-radius: 50%; background: var(--bg); translate: -50% 0; }
+  .tk::before { top: calc(var(--notch) * -1); }
+  .tk::after { bottom: calc(var(--notch) * -1); }
+
+  /* perforated stamp */
+  .tk__stamp { position: relative; display: grid; padding: 10px; background: #fbfbf8;
+    -webkit-mask: radial-gradient(circle 4.5px, #0000 96%, #000) -7px -7px / 14px 14px round, linear-gradient(#000 0 0) center / calc(100% - 14px) calc(100% - 14px) no-repeat;
+            mask: radial-gradient(circle 4.5px, #0000 96%, #000) -7px -7px / 14px 14px round, linear-gradient(#000 0 0) center / calc(100% - 14px) calc(100% - 14px) no-repeat;
+  }
+  .tk__stamp-in { position: relative; display: grid; place-items: center; overflow: hidden; min-height: 100%; background: var(--tint); }
+  .tk.is-phone .tk__stamp-in img { width: 62%; margin-top: 12%; align-self: start; border-radius: 14px; filter: drop-shadow(0 14px 18px rgb(0 0 0 / 0.3)); }
+  .tk:not(.is-phone) .tk__stamp-in img { position: absolute; inset: 12% -20% auto 8%; width: 130%; max-width: none; border-radius: 8px; box-shadow: 0 16px 30px -10px rgb(0 0 0 / 0.5); }
+  .tk__stamp-d { position: absolute; left: 18px; top: 16px; z-index: 2; padding: 4px 7px; border-radius: 4px; background: #fbfbf8; font: 600 11px/1 var(--font-mono); letter-spacing: 0.06em; }
+
+  .tk__body { display: flex; flex-direction: column; min-width: 0; }
+  .tk__top { display: flex; gap: 14px; font: 600 10.5px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+  .tk__marks { margin-left: auto; letter-spacing: 0.2em; }
+  .tk__title { margin-top: clamp(14px, 3cqi, 36px); font: 850 min(92px, calc(38cqi / (var(--len) * 0.68)))/0.84 var(--font-grot); letter-spacing: -0.05em; text-transform: uppercase; }
+  .tk__line { margin-top: 14px; font: 400 clamp(17px, 2cqi, 22px)/1.2 var(--font-serif); font-style: italic; max-width: 32ch; }
+  .tk__fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: auto; padding-top: 16px; border-top: 1.5px solid #17161a; font-size: 12.5px; line-height: 1.3; font-weight: 550; }
+  .tk__fields i { display: block; margin-bottom: 4px; font: 600 11px/1 var(--font-mono); font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
+  .tk__vert { writing-mode: vertical-rl; transform: rotate(180deg); justify-self: end; font: 600 11px/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.6; }
+
+  .tk__stub-k { font: 600 10.5px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+  .tk__stub-t { font: 850 min(30px, calc(19cqi / (var(--len, 9) * 0.7)))/0.9 var(--font-grot); letter-spacing: -0.04em; text-transform: uppercase; }
+  .tk__genre { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tk__genre .ln { --s: 22px; --ring: rgb(23 22 26 / 0.9); }
+  .tk__bar { width: 100%; height: 46px; fill: #17161a; }
+  .tk__stub-go { font: 600 11px/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+
+  .tk:focus-visible { outline: none; }
+  .tk:focus-visible .tk__main, .tk:focus-visible .tk__stub { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  /* narrow: the ticket stands up, the stub tears off the bottom */
+  @container (max-width: 680px) {
+    .tk__main { grid-template-columns: minmax(0, 1fr); border-radius: 18px 18px 6px 6px; }
+    .tk__stamp { min-height: 220px; }
+    .tk__vert { display: none; }
+  }
+  @media (max-width: 760px) {
+    .tk { grid-template-columns: minmax(0, 1fr); --stubw: 0%; }
+    .tk__main { grid-template-columns: minmax(0, 1fr); border-radius: 18px 18px 6px 6px; padding: 14px; gap: 16px; }
+    .tk__stamp { min-height: 200px; }
+    .tk__vert { display: none; }
+    .tk__title { font-size: min(52px, calc(86cqi / (var(--len) * 0.68))); }
+    .tk__fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .tk__fields > :last-child { grid-column: 1 / -1; }
+    .tk__stub { grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-left: 0; border-top: 2px dashed rgb(23 22 26 / 0.35); border-radius: 6px 6px 18px 18px; padding: 14px; }
+    .tk__stub-t, .tk__stub-k { display: none; }
+    .tk__bar { grid-column: 1 / -1; height: 34px; }
+    .tk::before, .tk::after { left: auto; top: auto; bottom: var(--stubtop, 118px); translate: 0 50%; }
+    .tk::before { left: calc(var(--notch) * -1); }
+    .tk::after { right: calc(var(--notch) * -1); }
+  }
+</style>

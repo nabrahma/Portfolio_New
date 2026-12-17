@@ -1,105 +1,121 @@
 ---
+// One case study. A recruiter's scan: title, one-line claim, role/time/platform,
+// a big picture, then Problem · What I did · Outcome with numbers. The story follows.
 import '../styles/case.css';
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Base from './Base.astro';
 import Footer from '../components/Footer.astro';
-import { bySlug, nextOf } from '../data/projects';
+import { bySlug, listed, lineNames } from '../data/projects';
 
 interface Props {
   slug: string;
   headline: string;
-  subhead: string;
+  subhead?: string;
   meta: { k: string; v: string }[];
   links?: { label: string; href: string; solid?: boolean }[];
-  toc: { id: string; label: string }[];
+  toc?: { id: string; label: string }[]; // kept for older pages; not shown
   hero: ImageMetadata;
   heroAlt: string;
   heroKind?: 'phone' | 'wide';
-  note?: string; // small disclosure line under the meta row
+  note?: string;
 }
-const { slug, headline, subhead, meta, links = [], toc, hero, heroAlt, heroKind = 'phone', note } = Astro.props;
+const { slug, headline, subhead, meta, links = [], hero, heroAlt, heroKind = 'phone', note } = Astro.props;
 const p = bySlug(slug);
-const next = nextOf(slug);
-const nextCover = await getImage({ src: next.cover, width: 900, format: 'webp' });
+const idx = listed.findIndex((x) => x.slug === slug);
+const no = idx >= 0 ? String(idx + 1).padStart(2, '0') : '··';
+const next = idx >= 0 ? listed[(idx + 1) % listed.length] : listed[0];
+const nextImg = await getImage({ src: next.shots[0].src, width: next.shots[0].kind === 'phone' ? 520 : 1100, format: 'webp' });
+const heroImg = await getImage({ src: hero, width: heroKind === 'phone' ? 720 : 1800, format: 'webp' });
+const heroImgSm = heroKind === 'wide' ? await getImage({ src: hero, width: 900, format: 'webp' }) : null;
 const og = await getImage({ src: p.cover, width: 1200, format: 'jpeg' });
-const heroImg = await getImage({ src: hero, width: heroKind === 'phone' ? 760 : 1800, format: 'webp' });
+
+// links: the page's own first, then the live product and the source when the project has them
+const allLinks = [...links];
+const has = (h?: string) => !h || allLinks.some((l) => l.href === h);
+if (!has(p.live)) allLinks.unshift({ label: p.live!.includes('github.com') ? 'Download' : 'Open the live site', href: p.live!, solid: true });
+if (!has(p.figma)) allLinks.push({ label: 'Play the prototype', href: p.figma! });
+if (!has(p.repo)) allLinks.push({ label: 'Source code', href: p.repo! });
+
+// reading time, computed from the rendered body
+const body = await Astro.slots.render('default');
+const words = body.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+const imgs = (body.match(/<img\b/g) ?? []).length;
+const readMin = Math.max(1, Math.round(words / 230 + imgs * 0.08));
+const note2 = note ?? p.note;
 ---
 
 <Base title={p.title} description={`${p.title}: ${p.oneLiner}`} page="case" ogImage={og.src}>
-  <article class="cs" style={`--tint:${p.tint}; --spot:${p.spot}`}>
+  <article class={`cs ink-${p.ink}`} style={`--tint:${p.tint}; --spot:${p.spot}`}>
     <header class="cs-hero wrap">
-      <p class="cs-path t-pixel" aria-label="Location">
-        <a href="/#work" class="link-u">C:\ARCHIVE</a><span>\</span><span>{p.code.replace(' ', '_')}_{p.title.toUpperCase().replace(/[^A-Z]/g, '')}</span><span>\</span><span class="t-accent">case_study.txt</span>
-      </p>
-
-      <div class="cs-hero__grid">
-        <div class="cs-hero__text">
-          <div class="cs-tab t-pixel"><b>{p.code}</b><span>{p.kind}</span></div>
-          <h1 class="t-display cs-title">{p.title}</h1>
-          <p class="t-h3 cs-headline" data-reveal>{headline}</p>
-          <p class="t-lead t-dim cs-sub" data-reveal data-reveal-delay="80">{subhead}</p>
-          {links.length > 0 && (
-            <div class="cs-links" data-reveal data-reveal-delay="140">
-              {links.map((l) => (
-                <a class={`btn ${l.solid ? 'btn--solid' : ''}`} href={l.href} target={l.href.startsWith('http') || l.href.endsWith('.pdf') ? '_blank' : undefined} rel="noopener">
-                  {l.label} <span class="arr">↗</span>
-                </a>
-              ))}
-            </div>
-          )}
-        </div>
-        <figure class={`cs-hero__img is-${heroKind}`} data-pixel>
-          <img src={heroImg.src} alt={heroAlt} width={heroImg.attributes.width} height={heroImg.attributes.height} fetchpriority="high" />
-        </figure>
+      <p class="cs-path"><a href="/#work" class="link-u">Work</a><span aria-hidden="true">/</span><span>{p.title}</span></p>
+      <div class="cs-hero__top">
+        <span class="cs-stub"><b>Admit one</b><span>No. {no}</span><span>{p.kind} · {p.year}</span><span>{readMin} min</span></span>
+        <ul class="lines" aria-label={`Shows: ${p.lines.map((l) => lineNames[l]).join(', ')}`}>
+          {p.lines.map((l) => <li class={`ln ln--${l}`} title={lineNames[l]}>{l.toUpperCase()}</li>)}
+        </ul>
       </div>
-
+      <h1 class="cs-title" data-fit-max>{p.title}</h1>
+      <div class="cs-hero__row">
+        <p class="cs-headline">{headline}</p>
+        {allLinks.length > 0 && (
+          <div class="cs-links">
+            {allLinks.map((l, i) => (
+              <a class:list={['btn', { 'btn--solid': l.solid ?? i === 0 }]} href={l.href} target={l.href.startsWith('http') || l.href.endsWith('.pdf') ? '_blank' : undefined} rel="noopener">
+                {l.label} <span class="arr" aria-hidden="true">↗</span>
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+      {subhead && <p class="cs-sub t-lead t-dim">{subhead}</p>}
       <dl class="cs-meta">
-        {meta.map((m) => (
-          <div><dt class="t-mono t-faint">{m.k}</dt><dd>{m.v}</dd></div>
+        {meta.filter((m) => !/stack|tools|built with/i.test(m.k)).map((m) => (
+          <div><dt>{m.k}</dt><dd>{m.v}</dd></div>
         ))}
+        <div><dt>Reading time</dt><dd class="tnum">{readMin} min</dd></div>
       </dl>
-      {note && <p class="cs-note t-mono">{note}</p>}
     </header>
 
-    <div class="cs-body wrap">
-      <nav class="cs-toc" aria-label="Contents">
-        <p class="t-mono t-faint cs-toc__head">Folder contents</p>
-        <ol>
-          {toc.map((t, i) => (
-            <li><a href={`#${t.id}`} data-toc={t.id}><span class="t-pixel tnum">{String(i + 1).padStart(2, '0')}</span>{t.label}</a></li>
-          ))}
-        </ol>
-      </nav>
-      <div class="cs-main">
-        <slot />
+    <figure class={`cs-cover wrap is-${heroKind}`}>
+      <div class="cs-cover__panel">
+        <img
+          src={heroImg.src}
+          srcset={heroImgSm ? `${heroImgSm.src} 900w, ${heroImg.src} ${heroImg.attributes.width}w` : undefined}
+          sizes={heroImgSm ? '(max-width: 900px) 100vw, 1200px' : undefined}
+          width={heroImg.attributes.width} height={heroImg.attributes.height} alt={heroAlt} fetchpriority="high"
+        />
       </div>
-    </div>
+    </figure>
 
-    <a class="cs-next" href={`/work/${next.slug}`} data-cursor="label:next folder">
-      <div class="wrap cs-next__inner">
-        <p class="t-mono">Next folder <span class="t-faint">/</span> <span class="t-pixel">{next.code}</span></p>
-        <p class="cs-next__title">{next.title} <span class="t-pixel">→</span></p>
-        <p class="t-dim cs-next__line">{next.oneLiner}</p>
-        <img src={nextCover.src} alt="" class={`cs-next__img is-${next.coverKind}`} style={`--tint:${next.tint}`} loading="lazy" />
+    <section class="cs-glance wrap" aria-label="At a glance">
+      <div class="cs-glance__cols">
+        <div><p class="cs-k"><span class="ln ln--r" aria-hidden="true">1</span>Problem</p><p>{p.problem}</p></div>
+        <div><p class="cs-k"><span class="ln ln--p" aria-hidden="true">2</span>What I did</p><p>{p.approach}</p></div>
+        <div><p class="cs-k"><span class="ln ln--c" aria-hidden="true">3</span>Outcome</p><p>{p.outcome}</p></div>
       </div>
+      <ul class="cs-glance__proof">
+        {p.proof.map((x) => <li><b class="tnum">{x.n}</b><span>{x.l}</span></li>)}
+      </ul>
+      {note2 && <p class="cs-note">{note2}</p>}
+    </section>
+
+    <div class="cs-body wrap" set:html={body} />
+
+    <a class={`cs-next ink-${next.ink}`} href={`/work/${next.slug}`} style={`--tint:${next.tint}`} data-tx-c={next.tint} data-tx-i={next.ink === 'light' ? '#f6f4ef' : '#14120f'} data-tx-t={next.title} data-tx-k={`Admit one · No. ${String(listed.indexOf(next) + 1).padStart(2, '0')}`}>
+      <span class="wrap cs-next__wrap">
+        <span class="cs-next__card">
+          <span class="cs-next__text">
+            <span class="cs-next__k">Next project</span>
+            <span class="cs-next__title">{next.title}<span class="cs-next__arr" aria-hidden="true">→</span></span>
+            <span class="cs-next__line">{next.oneLiner}</span>
+          </span>
+          <span class={`cs-next__vis is-${next.shots[0].kind}`}>
+            <img src={nextImg.src} alt="" width={nextImg.attributes.width} height={nextImg.attributes.height} loading="lazy" />
+          </span>
+        </span>
+      </span>
     </a>
   </article>
   <Footer />
 </Base>
-
-<script>
-  import { ScrollTrigger, $$ } from '../scripts/core';
-  // highlight the section being read in the contents list
-  const links = $$<HTMLAnchorElement>('[data-toc]');
-  links.forEach((a) => {
-    const sec = document.getElementById(a.dataset.toc!);
-    if (!sec) return;
-    ScrollTrigger.create({
-      trigger: sec,
-      start: 'top 45%',
-      end: 'bottom 45%',
-      onToggle: (self) => a.classList.toggle('is-active', self.isActive),
-    });
-  });
-</script>

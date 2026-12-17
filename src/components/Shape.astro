@@ -1,0 +1,33 @@
+---
+// WILLB-style graphic shapes, used as stickers and dividers. Decorative only.
+// kinds: stripe-circle, checker, stripes, half, burst, flower, ring, pill, plus
+interface Props { kind: string; color?: string; size?: string; class?: string; style?: string }
+const { kind, color = 'var(--pink)', size = '96px', class: cls = '', style = '' } = Astro.props;
+const id = `s${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<svg class={`shape shape--${kind} ${cls}`} style={`--c:${color}; width:${size}; ${style}`} viewBox={kind === 'checker' || kind === 'stripes' || kind === 'pill' ? '0 0 200 100' : '0 0 100 100'} aria-hidden="true" focusable="false">
+  {kind === 'stripe-circle' && (
+    <>
+      <defs>
+        <pattern id={id} width="10" height="100" patternUnits="userSpaceOnUse"><rect width="5.5" height="100" fill="currentColor" /></pattern>
+        <clipPath id={`${id}c`}><circle cx="50" cy="50" r="50" /></clipPath>
+      </defs>
+      <g clip-path={`url(#${id}c)`}><rect width="100" height="50" fill={`url(#${id})`} /><rect y="50" width="100" height="10" fill="currentColor" /><rect y="62" width="100" height="38" fill={`url(#${id})`} transform="translate(5 0)" /></g>
+    </>
+  )}
+  {kind === 'checker' && (
+    <g fill="currentColor">{Array.from({ length: 10 }, (_, i) => <><rect x={i * 20} y={i % 2 ? 0 : 50} width="10" height="50" /><rect x={i * 20 + 10} y={i % 2 ? 50 : 0} width="10" height="50" /></>)}</g>
+  )}
+  {kind === 'stripes' && <g fill="currentColor">{Array.from({ length: 14 }, (_, i) => <rect x={i * 14.4} width="7" height="100" />)}</g>}
+  {kind === 'half' && <path d="M0 100 A50 50 0 0 1 100 100 Z" fill="currentColor" />}
+  {kind === 'burst' && <path fill="currentColor" d="M50 0 L58 30 L85 15 L70 42 L100 50 L70 58 L85 85 L58 70 L50 100 L42 70 L15 85 L30 58 L0 50 L30 42 L15 15 L42 30 Z" />}
+  {kind === 'flower' && <path fill="currentColor" d="M50 50 C20 0 80 0 50 50 C100 20 100 80 50 50 C80 100 20 100 50 50 C0 80 0 20 50 50 Z" transform="translate(50 50) scale(1.15) translate(-50 -50)" />}
+  {kind === 'ring' && <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="16" />}
+  {kind === 'pill' && <rect width="200" height="100" rx="50" fill="currentColor" />}
+  {kind === 'plus' && <path fill="currentColor" d="M38 0h24v38h38v24H62v38H38V62H0V38h38z" />}
+</svg>
+
+<style>
+  .shape { display: block; height: auto; color: var(--c); flex: none; }
+</style>

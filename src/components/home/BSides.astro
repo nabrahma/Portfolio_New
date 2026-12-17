@@ -1,0 +1,154 @@
+---
+// B-sides: graphic design as a real 3D ring of cards around the title, seen from just above.
+// It opens out as you arrive, turns as you scroll, drifts when left alone, and can be grabbed
+// and thrown (home.ts). Cards facing away show their backs: the nb mark, embossed.
+// Tap a card and it flies up to full size.
+import { getImage } from 'astro:assets';
+import { pieces } from '../../data/graphics';
+import Mark from '../Mark.astro';
+
+const items = await Promise.all(
+  pieces.map(async (p) => ({
+    p,
+    sm: await getImage({ src: p.image, width: Math.min(p.image.width, p.kind === 'Channel art' ? 640 : 420), format: 'webp' }),
+    lg: await getImage({ src: p.image, width: Math.min(p.image.width, p.kind === 'Channel art' ? 2000 : 1400), format: 'webp' }),
+  })),
+);
+const shape = (k: string) => (k === 'T-shirt' ? 'tee' : k === 'Channel art' ? 'wide' : 'sq');
+---
+
+<section class="bs" id="graphics" aria-labelledby="bs-h">
+  <div class="bs__stage" data-ring-stage>
+    <header class="bs__head">
+      <p class="bs__k">Reel 2 · B-sides</p>
+      <h2 id="bs-h" class="bs__title">Graphic <em>design</em></h2>
+    </header>
+
+    <div class="bs__scene" data-ring-scene>
+      <ul class="bs__ring" data-ring style={`--n:${items.length}`} aria-label="Graphic design pieces">
+        <li class="bs__core" aria-hidden="true">
+          <span class="bs__k">Reel 2 · B-sides</span>
+          <span class="bs__title">Graphic<br /><em>design</em></span>
+        </li>
+        {items.map(({ p, sm, lg }, i) => (
+          <li class={`cv cv--${shape(p.kind)}`} style={`--i:${i}`} data-cover>
+            <button type="button" class="cv__card" data-lb={lg.src} data-lb-w={lg.attributes.width} data-lb-h={lg.attributes.height} data-lb-t={`${p.title} · ${p.kind}`} data-lb-c={p.for} data-lb-alt={p.alt} aria-label={`${p.kind}: ${p.title}, ${p.for}. Open larger`}>
+              <span class="cv__face cv__front">
+                <span class="cv__art">
+                  {p.kind === 'T-shirt' ? (
+                    <span class="tee"><img src={sm.src} width={sm.attributes.width} height={sm.attributes.height} alt={p.alt} loading="lazy" decoding="async" /></span>
+                  ) : (
+                    <>
+                      {p.kind === 'Channel art' && <img class="cv__blur" src={sm.src} alt="" loading="lazy" decoding="async" />}
+                      <img src={sm.src} width={sm.attributes.width} height={sm.attributes.height} alt={p.alt} loading="lazy" decoding="async" />
+                    </>
+                  )}
+                </span>
+                <span class="cv__label"><b>{p.title}</b><span>{p.kind}</span></span>
+              </span>
+              <span class="cv__face cv__back" aria-hidden="true">
+                <span class="cv__emboss"><Mark /></span>
+                <span class="cv__back-k">{p.kind}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <dialog class="lb" data-lightbox aria-label="Graphic, enlarged">
+    <figure class="lb__fig">
+      <img alt="" hidden />
+      <figcaption><b></b><span></span></figcaption>
+    </figure>
+    <form method="dialog"><button class="lb__x" aria-label="Close">×</button></form>
+  </dialog>
+</section>
+
+<style>
+  .bs { position: relative; }
+  .bs__stage {
+    --R: min(35vw, 540px); --cw: min(13.5vw, 196px); --ch: calc(var(--cw) * 1.3); --tilt: -14deg;
+    position: relative; height: 100svh; min-height: 720px; overflow: hidden; touch-action: pan-y;
+    background: radial-gradient(60% 50% at 50% 55%, rgb(255 255 255 / 0.045), transparent 70%);
+  }
+  .bs__head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .bs__k { display: block; font: 500 12px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+  .bs__title { display: block; font: 400 clamp(64px, 8.6vw, 150px)/0.84 var(--font-serif); letter-spacing: -0.01em; text-transform: uppercase; }
+  .bs__title em { color: var(--pink); text-transform: lowercase; }
+
+  .bs__scene { position: absolute; inset: 0; perspective: 1700px; perspective-origin: 50% 30%; }
+  .bs__ring {
+    list-style: none; position: absolute; left: 50%; top: 44%; width: 0; height: 0; transform-style: preserve-3d;
+    transform: rotateX(var(--tilt)) rotateY(var(--rot, 0deg));
+  }
+  .bs__core {
+    position: absolute; left: 0; top: 0; width: 800px; display: grid; justify-items: center; gap: 20px; text-align: center;
+    transform-origin: 0 0;
+    transform: rotateY(calc(var(--rot, 0deg) * -1)) rotateX(calc(var(--tilt) * -1)) translate(-50%, -74%);
+    pointer-events: none;
+  }
+  .bs__core .bs__title { font-size: clamp(64px, 8.6vw, 150px); }
+  .bs__core .bs__k { font-size: 12px; }
+
+  /* a card in the ring */
+  .cv {
+    position: absolute; left: calc(var(--cw) / -2); top: calc(var(--ch) / -2); width: var(--cw); height: var(--ch); transform-style: preserve-3d;
+    transform: rotateY(calc(var(--i) * 360deg / var(--n))) translateZ(calc(var(--R) * var(--k, 1)));
+  }
+  .cv__card { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.45s var(--ease-out); }
+  .cv__card:hover, .cv__card:focus-visible { transform: translateZ(26px) translateY(-6px); }
+  .cv__card:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; border-radius: 14px; }
+  .cv__face {
+    position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; padding: 9px 9px 11px;
+    border-radius: 14px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    background: linear-gradient(180deg, #262624, #1b1b1a 55%, #161615);
+    box-shadow: var(--bevel), 0 22px 40px -18px rgb(0 0 0 / 0.85);
+  }
+  /* light: the card facing you is lit, the ones turning away go into shade (home.ts sets --lit and --sh) */
+  .cv__face::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background:
+      linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.09) 50%, transparent 65%) calc(50% + var(--sh, 0) * 120%) 0 / 260% 100% no-repeat,
+      rgb(0 0 0 / calc((1 - var(--lit, 1)) * 0.62));
+  }
+  .cv__art { position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 8px; background: #0e0e0d; box-shadow: var(--well); }
+  .cv__art > img { width: 100%; height: 100%; object-fit: cover; }
+  .cv--tee .cv__art { background: radial-gradient(80% 70% at 50% 35%, #46443f, #262523 75%); }
+  .cv--wide .cv__art > img { position: relative; height: auto; object-fit: contain; box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.8); }
+  .cv--wide .cv__art > img.cv__blur { position: absolute; inset: -20%; width: 140%; height: 140%; max-width: none; object-fit: cover; filter: blur(18px) saturate(1.3); opacity: 0.55; box-shadow: none; }
+  .cv__label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 3px; font-size: 12.5px; line-height: 1.2; color: var(--ink-3); white-space: nowrap; }
+  .cv__label b { overflow: hidden; text-overflow: ellipsis; color: var(--ink); font-weight: 600; }
+  .cv__label span { font: 500 10.5px/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+  .cv__back { transform: rotateY(180deg); grid-template-rows: 1fr auto; justify-items: center; align-items: center; }
+  .cv__emboss { font-size: calc(var(--cw) * 0.2); color: #1d1d1c; filter: drop-shadow(0 -1px 0 rgb(0 0 0 / 0.7)) drop-shadow(0 1px 0 rgb(255 255 255 / 0.09)); }
+  .cv__back-k { font: 500 10.5px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: #5e5c57; }
+
+  /* a T-shirt made of a mask; the design is printed on the chest */
+  .tee {
+    position: relative; display: block; width: 92%; aspect-ratio: 1; background-color: #0a0a0a;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M33 6 L41 3 Q50 11 59 3 L67 6 L93 21 L84 39 L74 34 L74 97 L26 97 L26 34 L16 39 L7 21 Z'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M33 6 L41 3 Q50 11 59 3 L67 6 L93 21 L84 39 L74 34 L74 97 L26 97 L26 34 L16 39 L7 21 Z'/%3E%3C/svg%3E") center / contain no-repeat;
+    background-image: radial-gradient(60% 40% at 50% 8%, rgb(255 255 255 / 0.1), transparent 70%), linear-gradient(100deg, rgb(255 255 255 / 0.07), transparent 38%, rgb(0 0 0 / 0.4));
+  }
+  .tee img { position: absolute; left: 32%; top: 22%; width: 36%; }
+
+  /* lightbox */
+  .lb { padding: 0; border: 0; background: none; max-width: min(94vw, 1400px); max-height: 92vh; overflow: visible; color: var(--ink); }
+  .lb::backdrop { background: rgb(10 10 9 / 0.92); }
+  .lb__fig { display: grid; gap: 14px; }
+  .lb__fig img { max-width: min(94vw, 1400px); max-height: calc(92vh - 60px); width: auto; height: auto; margin: 0 auto; border-radius: 10px; box-shadow: var(--bevel), 0 40px 80px -30px #000; }
+  .lb__fig figcaption { display: flex; gap: 12px; align-items: baseline; justify-content: center; font-size: 14px; color: var(--ink-2); }
+  .lb__fig figcaption b { color: var(--ink); font-weight: 600; }
+  .lb__x { position: fixed; top: 16px; right: 16px; width: 48px; height: 48px; border-radius: 50%; background: var(--ink); color: var(--bg); font-size: 26px; line-height: 1; }
+
+  @media (max-width: 900px) {
+    .bs__stage { --R: 66vw; --cw: 29vw; --tilt: -9deg; height: auto; min-height: 0; padding-top: 48px; display: grid; }
+    .bs__head { position: static; width: auto; height: auto; overflow: visible; clip: auto; display: grid; justify-items: center; gap: 16px; text-align: center; padding: 0 var(--pad); }
+    .bs__core { display: none; }
+    .cv__label span { display: none; }
+    .bs__scene { position: relative; height: calc(var(--ch) * 2.55); perspective: 1000px; perspective-origin: 50% 35%; }
+    .bs__ring { top: 44%; }
+  }
+</style>

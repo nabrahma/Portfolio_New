@@ -1,0 +1,59 @@
+---
+import { site } from '../data/site';
+import Mark from './Mark.astro';
+const { page } = Astro.props as { page: string };
+const home = page === 'home' ? '' : '/';
+const nav = [
+  { label: 'Work', href: `${home}#work` },
+  { label: 'Graphics', href: `${home}#graphics` },
+  { label: '3D', href: `${home}#three`, opt: true },
+  { label: 'About', href: `${home}#about`, opt: true },
+];
+---
+
+<header class="nav" role="banner" data-nav>
+  <div class="nav__in wrap">
+    <a class="nav__name has-mark" href="/" aria-label={`${site.name}, home`}>
+      <span class="nav__mark"><Mark /></span>
+      <span class="nav__full">{site.name}</span>
+    </a>
+
+    <nav class="nav__links" aria-label="Primary">
+      {nav.map((n) => <a href={n.href} class:list={['nav__link', { 'is-opt': n.opt }]}>{n.label}</a>)}
+    </nav>
+
+    <div class="nav__tray">
+      <a class="nav__cv link-u" href={site.resume}>Résumé</a>
+      <a class="btn btn--sm btn--solid nav__hi" href="#contact">Say hi</a>
+    </div>
+  </div>
+  <span class="nav__progress" data-progress aria-hidden="true"></span>
+</header>
+
+<style>
+  .nav {
+    position: fixed; inset: 0 0 auto 0; z-index: 90; height: var(--bar-h);
+    transition: transform 0.4s var(--ease-out), background-color 0.3s;
+    view-transition-name: nav;
+  }
+  .nav.is-solid { background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2); }
+  .nav.is-hidden { transform: translateY(-100%); }
+  .nav__in { height: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; }
+  .nav__name { display: inline-flex; align-items: center; gap: 12px; justify-self: start; font-weight: 600; letter-spacing: -0.015em; font-size: 15.5px; }
+  .nav__mark { font-size: 26px; color: var(--ink); }
+  .nav__links { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--bg-2); border: 1px solid var(--line); }
+  .nav__link { padding: 8px 14px; border-radius: 999px; font-size: 14.5px; font-weight: 500; color: var(--ink-2); transition: color 0.2s, background-color 0.2s; }
+  .nav__link:hover { color: var(--ink); }
+  .nav__link.is-on { color: var(--bg); background: var(--ink); }
+  .nav__tray { justify-self: end; display: flex; align-items: center; gap: 18px; }
+  .nav__cv { font-size: 14.5px; font-weight: 500; }
+  .nav__progress { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+  @media (max-width: 860px) {
+    .nav__in { grid-template-columns: auto 1fr auto; gap: 10px; }
+    .nav__full { display: none; }
+    .nav__links { justify-self: center; }
+    .nav__link.is-opt { display: none; }
+    .nav__link { padding: 7px 12px; font-size: 14px; }
+  }
+  @media (max-width: 480px) { .nav__cv { display: none; } }
+</style>

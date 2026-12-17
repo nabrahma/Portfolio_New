@@ -1,0 +1,100 @@
+---
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import Sec from '../../components/case/Sec.astro';
+import Shot from '../../components/case/Shot.astro';
+import Decision from '../../components/case/Decision.astro';
+import ProtoPresently from '../../components/case/ProtoPresently.astro';
+import today from '../../assets/work/presently/phone-today.png';
+import subjects from '../../assets/work/presently/phone-subjects.png';
+import subject from '../../assets/work/presently/phone-subject.png';
+import calendar from '../../assets/work/presently/phone-calendar.png';
+import dToday from '../../assets/work/presently/d-02-today.png';
+import dWhatIf from '../../assets/work/presently/d-06-what-if.png';
+import onboarding from '../../assets/work/presently/repo-onboarding.png';
+import v1 from '../../assets/work/presently/v1-instrument-panel.png';
+import v2 from '../../assets/work/presently/v2-black-and-paper.png';
+import v3 from '../../assets/work/presently/v3-pixel.png';
+import v4 from '../../assets/work/presently/v4-scoreboard.png';
+---
+
+<CaseStudy
+  slug="presently"
+  headline="Know what you can miss."
+  meta={[
+    { k: 'Role', v: 'Product design, UX and build' },
+    { k: 'Timeline', v: 'Jul to Dec 2026, five design rounds' },
+    { k: 'Platform', v: 'Phone-first web app, works offline' },
+    { k: 'Team', v: 'Solo' },
+  ]}
+  note="Not tested with students at scale, so this page states no outcomes. The live app has an Explore sample data button, and every screen here is from that sample data."
+  hero={today}
+  heroAlt="Presently on a phone. The title reads Can I skip today? Below it a dot-matrix panel says Yes, you can skip it, and MA201 is down to its last skip. Under that, a Check in card lists Discrete Mathematics with a Last skip tag and Present, Absent, Cancelled and Holiday buttons."
+  heroKind="phone"
+>
+  <Sec id="context" n="01" label="Context" title="75% per subject, checked in week 14.">
+    <p class="t-lead">Indian colleges bar students from exams below an attendance line, usually 75% and sometimes 80%. They check each subject on its own.</p>
+    <p>So every student runs a quiet sum: <i>if I skip this lecture, am I still safe?</i> Get it wrong one way and you over-attend out of worry. Get it wrong the other way and you find out in week fourteen.</p>
+    <p>I built it first for my own cohort at ABV-IIITM Gwalior. The demo semester uses my institute’s published calendars.</p>
+    <Shot src={subjects} title="Subjects" caption="Each subject is a folder with its own colour and its own route through the semester." alt="Subjects on a phone. A pink Discrete Mathematics folder shows 62.5%, 10 of 16 attended, target 80%, below target. A route runs from first class to last with coral stops at misses, and counts of 19 left, 1 can skip and 18 must attend. A blue Data Structures folder begins below." />
+  </Sec>
+
+  <Sec id="learned" n="02" label="What I learned" title="The sum is easy. It needs three numbers nobody has handy.">
+    <ol class="cs-notes cs-numbered">
+      <li><span><b>Where am I now?</b> Present over counted classes, for one subject. The college portal updates late.</span></li>
+      <li><span><b>How many classes are left?</b> That needs the timetable minus exam weeks and breaks. Students guess.</span></li>
+      <li><span><b>How many of those can I miss?</b> Students never work this one out.</span></li>
+    </ol>
+    <p>My first version showed “Overall 78.4%” and “Can miss 5 classes”. Both were true in total and wrong in practice. One subject was below its line while the screen said all was well. The 5 spare classes were 3 in one subject and 2 in another. You could spend them in neither.</p>
+    <div class="cs-callout"><span class="k">Key insight</span><p>The subject is the unit of truth. Never average subjects together, and never add their spare classes.</p></div>
+    <p class="t-faint">This came from building and using four versions myself, not from interviews with students.</p>
+    <div class="shot-row shot-row--2">
+      <Shot src={v1} title="v1 · Instrument panel" caption="The pooled number that lied." alt="Version 1 on a phone. A dark screen with a ring gauge showing 78, then Overall 78.4% with a target marker, then Can miss 5 classes and Below target 1 subject. Today’s classes follow, each with P, A, C and H buttons." />
+      <Shot src={v2} title="v2 · Black and paper" caption="The biggest thing on screen was the date." alt="Version 2 on a phone. The date, Thursday December 3, is set huge in white with Lowest MA201 62.5%, Least spare 2 classes and Below target 1 subject beneath it. A white sheet below lists today’s class and Needs attention." />
+    </div>
+  </Sec>
+
+  <Sec id="decisions" n="03" label="Key decisions" title="Four rounds dropped, four rules kept." band>
+    <Decision n="01" title="Open on the question, not the date">
+      <p>In v2 the largest text was the date, which the phone’s status bar already shows. Now the screen opens on “Can I skip today?” and answers it in the first glance. Every class also shows what skipping it costs.</p>
+      <Shot slot="media" src={today} alt="Presently Today on a phone. Can I skip today? is answered Yes, you can skip it on a dot-matrix panel, with MA201 flagged as down to its last skip. Below, the Check in card shows Discrete Mathematics, can skip 1 of 19 left, with a Last skip tag." />
+    </Decision>
+    <Decision n="02" title="Forecast to the end of term" flip>
+      <p>Counting only past classes understates your room in week 3. One extra input, the semester dates, turns it into “you can miss 9 of the 27 classes left”. With no dates the app falls back to the cautious number and says so. Where a target can no longer be reached, it says that too, instead of asking for 14 wins in a row.</p>
+      <Shot slot="media" src={subject} alt="Data Structures and Algorithms on a phone. A cream index card shows 85.7%, 18 of 21 attended, 27 classes left, 9 can skip, 18 must attend. The text reads You can miss 9 of the 27 classes left and still finish at 75%. Cancelled classes and holidays never count." />
+    </Decision>
+    <Decision n="03" title="Give pixels one job">
+      <p>In v3 a pixel mascot and pixel headings were everywhere, and the answer sank into 12px green text. Now pixels mean only “chosen” or “kept”: a selected option, a flower on a day you attended, the key figure on the answer panel. Colour never works alone. State always comes with words or a symbol.</p>
+      <Shot slot="media" src={v3} alt="Version 3 on a phone. Pixel-art capitals read Monday 14 December beside a pixel mascot. Below are a cream Daily check-in card, a salmon Needs attention card for Discrete Mathematics, and a lilac At a glance card with a bar for each subject." />
+    </Decision>
+    <Decision n="04" title="Use the whole screen on a laptop" flip>
+      <p>v4 had a clear answer but was a stack of similar grey cards. On desktop it left half the window empty. The shipped version fits every screen into the window and scrolls long lists inside their own panels.</p>
+      <Shot slot="media" src={v4} alt="Version 4 on a phone. The title reads Can I skip today? beside a small pixel mascot, with a single large 1 over 1 and the words Yes, it is safe to skip. A cream check-in card lists Data Structures and Algorithms, and Your semester cards show a strip of squares for each subject." />
+    </Decision>
+  </Sec>
+
+  <Sec id="try" n="04" label="Try it" title="Go to class or skip it, and watch the route change.">
+    <p>A small demo of the app’s real rule for one subject. Switch the target between 75% and 80%.</p>
+    <ProtoPresently />
+    <div class="shot-row">
+      <Shot src={subjects} title="Subjects" alt="Subjects on a phone. A pink Discrete Mathematics folder shows 62.5% and below target, with a route of coral stops at misses. A blue Data Structures folder begins below." />
+      <Shot src={calendar} title="Calendar" caption="A flower for each kept day, a coral cross for a miss, a violet moon for a day off." alt="December 2026 calendar on a phone. Days with all classes attended show small pixel flowers, missed classes show coral crosses, the 14th shows a violet moon for a day off, and the 17th is highlighted as today. A recap shows 12 present, 4 absent, 2 off." />
+      <Shot src={onboarding} title="Onboarding" caption="Setup shows what a target means before you choose it." alt="Onboarding step 1 of 3 on a phone, titled About your term. Chips for branch with CSE selected, a semester stepper in dots, and target chips with 75% selected. A line reads At 75%, a subject that meets three times a week lets you miss 12 of 48 classes in sixteen weeks." />
+    </div>
+    <div class="shot-row shot-row--2">
+      <Shot src={dToday} kind="wide" title="On desktop" alt="Presently Today on desktop. On the left, Can I skip today? with the LED answer, the Check in card and a Coming up list. On the right, Your semester shows three routes, MA201 at 62.5%, DSA at 85.7% and DBMS-L at 85.7%, above a semester garden of pixel flowers." />
+      <Shot src={dWhatIf} kind="wide" title="What if I skip…" caption="Drag the slider and the finish line moves. Skipping 6 of 27 still ends at 81.3%." alt="A subject on desktop. The Data Structures index card shows 85.7%, 27 left, 9 can skip, 18 must attend. Beside it a What if I skip planner shows skipping 6 of 27 classes would finish at 81.3%, still at 75% or above, over a history list." />
+    </div>
+  </Sec>
+
+  <Sec id="outcome" n="05" label="Outcome and next" title="No outcomes yet. Here is what I would measure.">
+    <p>Presently has not been tested with students at scale. It is live, installable and works offline. That is all I claim.</p>
+    <div class="cs-cards">
+      <div class="cs-card"><span class="k">01</span><h3>Time to answer</h3><p>From opening the app to knowing if a class can be skipped. Target: under 3 seconds, no scrolling.</p></div>
+      <div class="cs-card"><span class="k">02</span><h3>Forecast accuracy</h3><p>How far the end-of-term forecast sits from the real final figure, and how much surprise cancellations move it.</p></div>
+      <div class="cs-card"><span class="k">03</span><h3>Behaviour</h3><p>Whether a visible margin makes students skip more evenly, not bunch absences early and panic late.</p></div>
+    </div>
+    <div class="cs-callout"><span class="k">Lesson</span><p>Find the question before the metric. Every version had correct numbers. Only the last led with the question they exist to answer.</p></div>
+    <h3 class="cs-h3">Built it too</h3>
+    <p>I built the app myself, so the screens and the maths could not drift apart. Every screen shows the same number. Marking attendance works with no signal in a lecture hall and syncs later. Each student’s data is locked to their own account.</p>
+  </Sec>
+</CaseStudy>

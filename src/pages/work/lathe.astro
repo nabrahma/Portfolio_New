@@ -1,0 +1,154 @@
+---
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import Sec from '../../components/case/Sec.astro';
+import Shot from '../../components/case/Shot.astro';
+import Quote from '../../components/case/Quote.astro';
+import Stats from '../../components/case/Stats.astro';
+import home from '../../assets/work/lathe/01-home.png';
+import filtered from '../../assets/work/lathe/02-filtered.png';
+import task from '../../assets/work/lathe/03-task.png';
+import result from '../../assets/work/lathe/04-result.png';
+import settings from '../../assets/work/lathe/05-settings.png';
+import appicon from '../../assets/work/lathe/appicon.png';
+
+const toc = [
+  { id: 'tldr', label: 'TL;DR' },
+  { id: 'problem', label: 'Problem' },
+  { id: 'decisions', label: 'Decisions' },
+  { id: 'errors', label: 'Human errors' },
+  { id: 'omissions', label: 'Left out' },
+  { id: 'identity', label: 'Visual identity' },
+  { id: 'built', label: 'Built' },
+  { id: 'outcome', label: 'Outcome' },
+];
+---
+
+<CaseStudy
+  slug="lathe"
+  headline="Convert, compress and read files. Nothing leaves this machine."
+  subhead="Lathe is a desktop app for the file jobs people usually upload to a website. It runs offline, picks the task first, and says in plain words when something goes wrong."
+  meta={[
+    { k: 'Role', v: 'Solo: UX writing, interface design and code' },
+    { k: 'Timeline', v: 'Sep 2026, about 32 hours of commits' },
+    { k: 'Platform', v: 'Windows, macOS and Linux' },
+    { k: 'Stack', v: 'Go, Wails, React, TypeScript' },
+  ]}
+  links={[
+    { label: 'Download', href: 'https://github.com/nabrahma/Lathe/releases/latest', solid: true },
+    { label: 'Source code', href: 'https://github.com/nabrahma/Lathe' },
+  ]}
+  note="Lathe is my own project, designed and built end to end. There was no user research; the decisions below come from the repo’s own reasoning."
+  toc={toc}
+  hero={home}
+  heroKind="wide"
+  heroAlt="Lathe’s home screen on a near-black window. The header says 27 tasks and Offline. The headline reads Convert, compress and read files. Nothing leaves this machine, followed by a yellow block cursor. Below are a search field and a grid of numbered PDF task cards."
+>
+  <Sec id="tldr" n="01" label="TL;DR" title="Online converters want your documents. Lathe never asks for them.">
+    <div class="cs-cards">
+      <div class="cs-card" data-reveal><span class="k">The problem</span><p>The file you are converting usually has your name, address or ID number on it. An online converter means uploading it to a stranger’s server.</p></div>
+      <div class="cs-card" data-reveal data-reveal-delay="80"><span class="k">What I did</span><p>Organised 27 tasks as cards instead of a format matrix, capped each task at three options and one verb, and wrote every error in plain words.</p></div>
+      <div class="cs-card cs-card--ink" data-reveal data-reveal-delay="160"><span class="k">What I built</span><p>An 18.1 MB desktop app for 3 operating systems. CI proves it works with the network blocked.</p></div>
+    </div>
+  </Sec>
+
+  <Sec id="problem" n="02" label="Context and problem" title="The person holding a 14 MB file and a 2 MB upload limit.">
+    <p>The README says it in one line: “iLovePDF, but it runs on your computer and your files never leave it.” Its problem statement is about privacy before it is about convenience.</p>
+    <Quote cite="Lathe README">The file you are converting is usually a document with your name, address or ID number on it, and an online converter means uploading it to a server belonging to someone you have never heard of.</Quote>
+    <p>Lathe adds no size limit, no watermark, no daily quota and no account. It also doesn’t reinvent the engines: pdfcpu, Tesseract, FFmpeg and LibreOffice do the work. My part is the interface, the job pipeline that won’t damage your file, the packaging, and the offline guarantee.</p>
+  </Sec>
+
+  <Sec id="decisions" n="03" label="Process and decisions" title="Pick the task, not the format. Then stay out of the way.">
+    <h3 class="cs-h3">1 · Tasks as cards, not a format matrix</h3>
+    <p>Most converters ask for a source format and a target format. Lathe has 27 tasks, each a card with a plain caption: “Make a PDF smaller”, “Turn pages the right way up”, “Stamp text across every page”. They are grouped as PDF (11), Images (4), Text (4), Documents (3) and Video and audio (5). Search sits above them, opened with Ctrl K.</p>
+
+    <h3 class="cs-h3">2 · Drop a file and the grid filters itself</h3>
+    <Quote cite="Lathe README">Drag a file onto the home screen and the grid filters itself to what you can do with that file. You never have to know which category anything is in.</Quote>
+    <Shot src={filtered} kind="wide" alt="Lathe’s home screen after a PDF named Fee Receipt Scan, 1.5 MB, was dropped on it. A banner shows the file and the words Showing what you can do with it, with a Clear button. The PDF section count has dropped to 10 and the cards below are Compress PDF, Merge PDFs, Split PDF and Rotate pages." />
+
+    <h3 class="cs-h3">3 · At most three options and one verb</h3>
+    <p>The task screen has a fixed rule: the file already attached, at most three options with sensible defaults, and one button carrying a verb. Compress PDF offers three quality choices, each with a reason: <b>Smaller file</b> (best for email and upload limits), <b>Balanced</b> (good quality at a much smaller size) and <b>Best quality</b> (only removes what is safe to remove). Everything else sits under More options.</p>
+    <Shot src={task} kind="wide" alt="Lathe’s Compress PDF screen. One file row, Fee Receipt Scan.pdf, 1.5 MB, with Add more. A Quality control has three choices: Smaller file, Balanced (selected, in yellow) and Best quality, each with a one-line reason. A Save beside the original button sits at the bottom left and a yellow Compress button at the bottom right." />
+
+    <h3 class="cs-h3">4 · The result tells the truth</h3>
+    <p>The result card says Done, shows the new file name, and gives the real change: 1.5 MB to 288 kB, 80% smaller. A note adds what was done: “2 pictures recompressed at balanced quality.” A PDF that is already tight comes back untouched with a note saying so, instead of slightly larger.</p>
+    <Shot src={result} kind="wide" alt="Lathe’s result screen for Compress PDF. A green Done label, the file name Fee Receipt Scan-compressed.pdf, and in green 1.5 MB to 288 kB, 80% smaller. Buttons Open and Show in folder. A note reads 2 pictures recompressed at balanced quality. A yellow button reads Convert another." />
+
+    <h3 class="cs-h3">5 · Limits are stated before, not after</h3>
+    <p>PDF to Word is best-effort, because LibreOffice does the conversion. Lathe says so on screen before you convert. The README has a Limitations section “stated plainly, because you will find them anyway”, and that includes the unsigned Windows build and the SmartScreen warning it causes. The settings screen applies the same idea to optional components: each lists its size before you commit, then works offline afterwards.</p>
+    <Shot src={settings} kind="wide" alt="Lathe’s Settings screen, Components. Text recognition is flagged in orange with a line saying to install Tesseract and restart Lathe. English text recognition and Office document support show Installed in green. Video and photo support shows 111 MB with a Download button. A Jobs at the same time slider is set to 2." />
+
+    <h3 class="cs-h3">6 · Non-destructive by design</h3>
+    <p>No task ever modifies an input file. Every output is written to a temp file beside its destination and then atomically renamed. Saving defaults to beside the original.</p>
+
+    <h3 class="cs-h3">7 · Privacy enforced in code and CI</h3>
+    <p>A promise in the README isn’t enough. No package outside the downloader and the update check may import network code, and a boundary script checks it. CI runs the conversion suite with outbound access blocked. The header shows OFFLINE.</p>
+  </Sec>
+
+  <Sec id="errors" n="04" label="UX writing" title="No engine error reaches a user untranslated." band>
+    <p>“exit status 137” is not a message. Lathe maps known engine failures to a sentence and a next step, and tests enforce that no raw error leaks through. These are the real strings from the source.</p>
+    <div class="cs-table-wrap">
+      <table class="cs-table">
+        <thead><tr><th>What the engine says</th><th>What Lathe says</th></tr></thead>
+        <tbody>
+          <tr><td class="t-mono">pdfcpu: please provide the correct password</td><td>“That password did not open the PDF. Check it and try again.”</td></tr>
+          <tr><td class="t-mono">not a pdf file</td><td>“This file is not a PDF, despite its name. Pick a different file.”</td></tr>
+          <tr><td class="t-mono">…being used by another process</td><td>“That file is open in another program. Close it and try again.”</td></tr>
+          <tr><td class="t-mono">open /out.pdf: permission denied</td><td>“Lathe isn’t allowed to write to that folder. Choose a different one.”</td></tr>
+          <tr><td class="t-mono">exit status 137</td><td>“The conversion ran out of memory. Try a smaller file, or close other applications.”</td></tr>
+          <tr><td class="t-mono">write /out.pdf: no space left on device</td><td>“There isn’t enough space to save the result. Free up some space and try again.”</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Other copy follows the same pattern. An image with no text gets “No text was found in this image. If the text is small or blurry, try a clearer photo.” An empty search says “Nothing here matches that. Try a different word.”</p>
+  </Sec>
+
+  <Sec id="omissions" n="05" label="What I left out" title="Two things I left out on purpose, and why.">
+    <p>The repo keeps these in docs/KNOWN_GAPS.md: deliberate omissions, with reasons, not a bug list.</p>
+    <div class="cs-cards">
+      <div class="cs-card" data-reveal><span class="k">No light mode</span><h3>It would dilute the identity.</h3><p>“Shipping a half-considered one dilutes the thing that makes Lathe recognisable in a screenshot.” The tokens are structured so a light variant can come later.</p></div>
+      <div class="cs-card" data-reveal data-reveal-delay="80"><span class="k">No AI features</span><h3>Both options break a promise.</h3><p>“Either it breaks the offline guarantee or it adds hundreds of megabytes of model to the install.” No summaries, no chat with your PDF.</p></div>
+    </div>
+    <p>Also out of scope: editing the text inside a PDF page, and a mobile app.</p>
+  </Sec>
+
+  <Sec id="identity" n="06" label="Visual identity" title="Machine-shop black with safety yellow.">
+    <p>The brand doc calls it “machine-shop and technical-drawing vernacular”: safety yellow on machine black, monospace for anything that is data, hairline borders, zero radius, and registration ticks where material sits. The mark is a workpiece ring broken by a yellow tool tip. Yellow is for one thing per screen, never two. Green, red and orange mean status only.</p>
+    <Shot src={appicon} kind="graphic" panel="#080808" title="The Lathe app icon" caption="A workpiece ring broken by a yellow tool tip." alt="Lathe app icon on a black panel: a light grey ring with a small grey dot at its centre, broken on the right side by a yellow tool tip." />
+    <div class="cs-table-wrap">
+      <table class="cs-table">
+        <thead><tr><th>Role</th><th>Colour</th><th>Hex</th></tr></thead>
+        <tbody>
+          <tr><td>Background</td><td><span style="display:inline-block;width:14px;height:14px;background:#080808;border:1px solid #888;vertical-align:middle"></span></td><td class="t-mono">#080808</td></tr>
+          <tr><td>Panel</td><td><span style="display:inline-block;width:14px;height:14px;background:#101010;border:1px solid #888;vertical-align:middle"></span></td><td class="t-mono">#101010</td></tr>
+          <tr><td>Card</td><td><span style="display:inline-block;width:14px;height:14px;background:#161616;border:1px solid #888;vertical-align:middle"></span></td><td class="t-mono">#161616</td></tr>
+          <tr><td>Text</td><td><span style="display:inline-block;width:14px;height:14px;background:#EDEDED;border:1px solid #888;vertical-align:middle"></span></td><td class="t-mono">#EDEDED</td></tr>
+          <tr><td>Accent, safety yellow</td><td><span style="display:inline-block;width:14px;height:14px;background:#FFE500;border:1px solid #888;vertical-align:middle"></span></td><td class="t-mono">#FFE500</td></tr>
+          <tr><td>Go, stop, warn (status only)</td><td><span style="display:inline-block;width:14px;height:14px;background:#3DD68C;vertical-align:middle"></span> <span style="display:inline-block;width:14px;height:14px;background:#FF4D3D;vertical-align:middle"></span> <span style="display:inline-block;width:14px;height:14px;background:#FFA53D;vertical-align:middle"></span></td><td class="t-mono">#3DD68C · #FF4D3D · #FFA53D</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><b>Type:</b> Geist Mono for headings, data and labels, and Geist Sans for prose. The rule is “caps are for chrome only”: filenames, OCR output, help text and error messages never are, because all caps destroys word shape. Numerals are tabular. Radius is 0px, no exceptions. Motion is for interaction feedback only, never page load.</p>
+  </Sec>
+
+  <Sec id="built" n="07" label="Built, not just designed" title="A Go core, a React interface and one registry behind both.">
+    <div class="cs-cards">
+      <div class="cs-card" data-reveal><span class="k">Stack</span><p>Go 1.25 with Wails v2 and React 19 in TypeScript. I chose Wails over Electron, which the decision log puts at about 150 MB before a line of code.</p></div>
+      <div class="cs-card" data-reveal data-reveal-delay="80"><span class="k">Architecture</span><p>One task registry feeds both the window and a command line. PDF and image work run in-process. Larger engines (FFmpeg, Tesseract) are separate downloads that Lathe fetches only when you ask, checked against a checksum.</p></div>
+      <div class="cs-card" data-reveal data-reveal-delay="160"><span class="k">Tests</span><p>116 test functions across 28 files, plus the offline isolation check and the package-boundary check. The test files include awkward names like <span class="t-mono">semicolon; rm -rf tmp.png</span>.</p></div>
+    </div>
+    <Stats cols={3} items={[{ n: '18.1 MB', l: 'download' }, { n: '479 ms', l: 'cold start, measured on a Ryzen 7 6800HS' }, { n: '116', l: 'test functions' }]} />
+    <p class="t-mono t-faint">Idle memory is 31.8 MB on the same machine. The OCR accuracy figures in the README come from a synthetic corpus, and the README says real photos will score lower.</p>
+  </Sec>
+
+  <Sec id="outcome" n="08" label="Outcome and what’s next" title="Shipped for 3 platforms. Only a handful of downloads so far." band>
+    <p>Lathe v1.0 is public. As of 17 Dec 2026 its downloads total 4 (Windows 2, macOS 1, Linux 1) and the repo has 1 star. I have no usage data and ran no user research. What I can show is the product, the measured numbers, and the checks that keep the privacy promise true.</p>
+    <p>Known gaps, from KNOWN_GAPS.md:</p>
+    <ul class="cs-notes">
+      <li><span>Windows builds are unsigned, so SmartScreen shows a warning. A certificate will be bought when the project has enough traction to justify it.</span></li>
+      <li><span>PDF to Word is best-effort on multi-column layouts. HEIC photos need the video component.</span></li>
+      <li><span>Compression shrinks scans further when Ghostscript is installed, because only it downsamples pictures. It is optional.</span></li>
+      <li><span>The Linux window keeps the system title bar, so it looks different.</span></li>
+      <li><span>Background removal is planned, once the optional-download system has proved itself.</span></li>
+    </ul>
+  </Sec>
+</CaseStudy>

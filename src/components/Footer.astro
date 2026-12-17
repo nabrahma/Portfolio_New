@@ -1,42 +1,109 @@
 ---
+// The one footer, on every page: a note to me in the pond (type and the fish make room),
+// a pile of shapes you can pick up, and the links.
 import { site } from '../data/site';
-const links = [
-  ...(site.email ? [{ label: 'Email', href: `mailto:${site.email}` }] : []),
-  ...site.socials.filter((s) => s.href),
-  ...(site.resume ? [{ label: 'Résumé', href: site.resume }] : []),
+import Shape from './Shape.astro';
+import Mark from './Mark.astro';
+const chips = ['I’m hiring', 'Feedback on a case study', 'Just saying hi'];
+const links = [...site.socials.filter((s) => s.href), ...(site.resume ? [{ label: 'Résumé', href: site.resume }] : [])];
+const pile = [
+  { k: 'stripe-circle', c: 'var(--pink)', s: 15, r: -4 },
+  { k: 'checker', c: 'var(--yellow)', s: 22, r: 3 },
+  { k: 'half', c: 'var(--cyan)', s: 11, r: 0 },
+  { k: 'mark', c: 'var(--ink)', s: 17, r: -3 },
+  { k: 'burst', c: 'var(--orange)', s: 9, r: 8 },
+  { k: 'stripes', c: 'var(--lime)', s: 17, r: -6 },
+  { k: 'ring', c: 'var(--pink)', s: 8, r: 0 },
+  { k: 'pill', c: 'var(--cyan)', s: 14, r: 5 },
+  { k: 'flower', c: 'var(--yellow)', s: 9, r: 0 },
 ];
-const { home = false } = Astro.props as { home?: boolean };
 ---
 
-<footer class="foot" aria-label="Site footer">
-  <div class="wrap foot__top">
-    <a class="resurface" href={home ? '#surface' : '/'} data-resurface data-cursor="label:resurface ↑">
-      <span class="t-pixel resurface__arr" aria-hidden="true">↑</span>
-      <span class="t-mono">Resurface</span>
-    </a>
-    <ul class="foot__links t-mono">
-      {links.map((l) => <li><a class="link-u" href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noopener">{l.label} ↗</a></li>)}
-      <li><a class="link-u" href={home ? '#letters' : '/#letters'}>Write a letter</a></li>
-    </ul>
+<footer class="ft" id="contact" aria-labelledby="contact-h" data-pond data-web3forms={site.web3formsKey} data-email={site.email}>
+  <div class="pond">
+    <canvas class="pond__c" aria-hidden="true"></canvas>
+    <div class="pond__in wrap">
+      <h2 id="contact-h" class="pond__h">Say <em>hello.</em></h2>
+      <form class="note" novalidate>
+        <label class="sr-only" for="note-msg">Your message</label>
+        <textarea id="note-msg" name="message" rows="3" maxlength="2000" placeholder="Start typing. They’ll make room." required></textarea>
+        <div class="note__row">
+          <label class="sr-only" for="note-email">Your email, so I can reply</label>
+          <input id="note-email" name="email" type="email" autocomplete="email" placeholder="your@email.com" required />
+          <input type="checkbox" name="botcheck" class="sr-only" tabindex="-1" aria-hidden="true" />
+          <button class="note__send" type="submit" aria-label="Send message"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg></button>
+        </div>
+        <p class="note__status t-mono" role="status" aria-live="polite"></p>
+      </form>
+      <div class="note__chips">
+        {chips.map((c) => <button type="button" class="chip note__chip" data-chip={c}>{c}</button>)}
+      </div>
+      {site.email && <p class="pond__alt t-dim"><a class="link-u" href={`mailto:${site.email}`}>{site.email}</a></p>}
+    </div>
   </div>
-  <p class="foot__name" aria-hidden="true"><span>{site.name.split(' ')[0]}</span><span class="t-faint">{site.name.split(' ').slice(1).join(' ')}</span></p>
-  <div class="wrap foot__meta t-mono">
-    <span>© 2026 {site.name}</span>
-    <span class="t-faint">Built with Astro, GSAP, Lenis and Three.js · Type: Geist, Departure Mono</span>
-    <span>{site.role} + {site.roleNext}</span>
+
+  <div class="pile" data-wall aria-hidden="true">
+    {pile.map((w, i) => (
+      <span class="pile__i" style={`--w:${w.s}vw; --r:${w.r}deg; --i:${i}`} data-wall-i>
+        <span class="pile__d" data-drag>{w.k === 'mark' ? <span class="pile__mark" style={`color:${w.c}`}><Mark /></span> : <Shape kind={w.k} color={w.c} size="100%" />}</span>
+      </span>
+    ))}
+  </div>
+
+  <div class="ft__bar wrap">
+    <a href="/" class="ft__brand has-mark" aria-label={`${site.name}, home`}><span class="ft__mark"><Mark /></span>{site.name}</a>
+    <ul class="ft__links">
+      {links.map((l) => <li><a class="link-u" href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noopener">{l.label}</a></li>)}
+    </ul>
+    <a href="#main" class="ft__top link-u">Back to top ↑</a>
   </div>
 </footer>
 
 <style>
-  .foot { position: relative; z-index: 2; background: var(--bg); border-top: 1px solid var(--line-strong); padding: 40px 0 52px; overflow: hidden; }
-  .foot__top { display: flex; justify-content: space-between; align-items: start; gap: 24px; flex-wrap: wrap; }
-  .resurface { display: inline-flex; align-items: center; gap: 14px; padding: 10px 16px 10px 10px; border: 1px solid var(--line-strong); }
-  .resurface__arr { width: 34px; height: 34px; display: grid; place-items: center; background: var(--ink); color: var(--bg); font-size: 20px; transition: transform 0.4s var(--ease-out), background 0.2s; }
-  .resurface:hover .resurface__arr { transform: translateY(-6px); background: var(--accent); color: var(--on-accent); }
-  .foot__links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 28px; }
-  .foot__name {
-    display: flex; flex-wrap: wrap; gap: 0 0.22em; padding-inline: var(--pad); margin: clamp(40px, 8vh, 90px) 0 24px;
-    font-size: clamp(64px, 15.5vw, 280px); font-weight: 300; letter-spacing: -0.065em; line-height: 0.82;
+  .ft { position: relative; margin-top: clamp(120px, 14vw, 200px); border-top: 1px solid var(--line); overflow: clip; }
+  .pond { position: relative; overflow: hidden; padding: clamp(64px, 9vw, 120px) 0 clamp(40px, 6vw, 80px); min-height: min(80svh, 720px); display: grid; align-items: center; }
+  .pond__c { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+  .pond__in { position: relative; display: grid; justify-items: center; gap: 20px; pointer-events: none; }
+  .pond__in > * { pointer-events: auto; }
+  .pond__h { font: 400 clamp(64px, 11vw, 190px)/0.86 var(--font-serif); letter-spacing: -0.01em; text-align: center; text-transform: uppercase; background: color-mix(in srgb, var(--bg) 80%, transparent); padding: 0.04em 0.22em 0.06em; border-radius: 12px; }
+  .pond__h em { color: var(--accent); text-transform: lowercase; }
+  .note {
+    width: min(100%, 620px); padding: 16px 16px 12px; display: grid; gap: 10px;
+    background: linear-gradient(180deg, #20201e, var(--card));
+    border-radius: 16px; box-shadow: var(--bevel), var(--shadow);
+    transition: box-shadow 0.3s;
   }
-  .foot__meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px 24px; }
+  .note:focus-within { box-shadow: var(--bevel), 0 0 0 1.5px var(--ink), var(--shadow-lift); }
+  .note textarea { resize: none; border: 0; background: none; outline: none; font-size: 17px; line-height: 1.45; min-height: 3.2em; }
+  .note textarea::placeholder, .note input::placeholder { color: var(--ink-3); }
+  .note__row { display: flex; gap: 10px; align-items: center; padding-top: 10px; border-top: 1px solid var(--line); }
+  .note__row input[type='email'] { flex: 1; min-width: 0; border: 0; background: none; outline: none; font: 450 14px/1.2 var(--font-mono); }
+  .note__send { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--bg); box-shadow: var(--bevel-light); transition: transform 0.2s var(--ease-out), background 0.2s; }
+  .note__send:hover { background: var(--accent); color: var(--on-accent); transform: translateY(-2px); }
+  .note__status:empty { display: none; }
+  .note__status { color: var(--ink-2); text-transform: none; letter-spacing: 0; font-size: 13px; }
+  .note__status.is-ok { color: var(--ok); }
+  .note__status.is-err { color: var(--accent-ink); }
+  .note__chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .note__chip { border-radius: 999px; background: color-mix(in srgb, var(--bg) 80%, transparent); transition: border-color 0.2s, color 0.2s; }
+  .note__chip:hover { border-color: var(--ink); color: var(--ink); }
+  .pond__alt { font-size: 14.5px; text-align: center; background: color-mix(in srgb, var(--bg) 88%, transparent); padding: 4px 10px; border-radius: 8px; }
+  :global(.note.is-sent) textarea { opacity: 0.4; }
+
+  /* the pile: shapes resting on the bottom edge, ready to be picked up */
+  .pile { display: flex; align-items: flex-end; justify-content: center; gap: clamp(6px, 1vw, 16px); padding: 0 var(--pad); margin-top: clamp(24px, 4vw, 56px); }
+  .pile__i { width: var(--w); min-width: 52px; rotate: var(--r); }
+  .pile__d { display: block; }
+  .pile__mark { display: block; font-size: calc(var(--w) * 0.55); padding: 0 4%; }
+  .pile__mark :global(.mark) { width: 100%; height: auto; }
+
+  .ft__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px 28px; flex-wrap: wrap; padding-top: 22px; padding-bottom: 26px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
+  .ft__brand { display: inline-flex; align-items: center; gap: 12px; font-weight: 600; color: var(--ink); }
+  .ft__mark { font-size: 22px; }
+  .ft__links { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 22px; }
+  @media (max-width: 700px) {
+    .pile { flex-wrap: wrap; }
+    .pile__i { width: calc(var(--w) * 1.8); }
+    .ft__bar { flex-direction: column; align-items: flex-start; }
+  }
 </style>

@@ -1,0 +1,110 @@
+---
+// Presently, as a ten-second prototype: one subject, the app's real rule.
+// canSkip = floor((100·(attended + left) − target·(held + left)) / 100), capped at classes left.
+// Behaviour lives in src/scripts/home.ts (initSkip).
+---
+
+<section class="pp" aria-labelledby="pp-h" data-skip>
+  <header class="pp__head">
+    <span class="tag tag--ghost">Prototype · Try it</span>
+    <h3 id="pp-h" class="t-h3">Can I skip today?</h3>
+    <p class="t-dim">Discrete Mathematics, target 80%. Go to class or skip it, and watch the answer and the route change. This runs Presently’s own rule: each subject alone, forecast to the end of term.</p>
+    <p class="pp__sum t-mono" data-sum aria-live="polite"></p>
+  </header>
+
+  <div class="pp__app">
+    <div class="pp__top">
+      <span class="pp__badge">DM</span>
+      <span class="pp__sub"><b>MA201</b><span>Discrete Mathematics</span></span>
+      <span class="pp__target" role="group" aria-label="Target">
+        <button type="button" data-target="75" aria-pressed="false">75%</button>
+        <button type="button" data-target="80" aria-pressed="true">80%</button>
+      </span>
+    </div>
+
+    <div class="pp__answer">
+      <div class="pp__led" data-led aria-hidden="true"></div>
+      <div class="pp__verdict">
+        <p class="pp__v" data-verdict>Yes, you can skip it.</p>
+        <p class="pp__why" data-why>Down to its last skip.</p>
+      </div>
+    </div>
+
+    <div class="pp__route" data-route aria-hidden="true"></div>
+    <dl class="pp__nums">
+      <div><dt>Left</dt><dd data-left>19</dd></div>
+      <div><dt>Can skip</dt><dd data-can>1</dd></div>
+      <div><dt>Must attend</dt><dd data-must>18</dd></div>
+      <div><dt>Now</dt><dd data-pct>62.5%</dd></div>
+    </dl>
+
+    <div class="pp__actions">
+      <button type="button" class="pp__go" data-act="attend">Went to class</button>
+      <button type="button" class="pp__skip" data-act="skip">Skipped it</button>
+      <button type="button" class="pp__reset" data-act="reset" aria-label="Start over">↺</button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pp {
+    --night: #000; --raised: #141414; --line: #2a2a2a; --paper: #f3efe6; --lime: #c6f135; --amber: #ffcb2e; --coral: #ff5a3d; --pink: #f49ad8;
+    display: grid; grid-template-columns: 1fr minmax(300px, 1.1fr); gap: 18px 32px; align-items: start;
+    padding: clamp(18px, 2.4vw, 32px); background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg);
+  }
+  .pp__head { display: grid; gap: 10px; justify-items: start; align-content: start; }
+  .pp__head .t-dim { max-width: 36ch; font-size: 15.5px; }
+  .pp__sum { color: var(--ink-2); margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); width: 100%; }
+  .pp__sum :global(b) { color: var(--red-ink); font-weight: 500; }
+
+  .pp__app { background: var(--night); color: #f4f2ec; border-radius: 22px; padding: 16px; display: grid; gap: 14px; font-family: var(--font-sans); }
+  .pp__top { display: flex; align-items: center; gap: 10px; }
+  .pp__badge { width: 36px; height: 36px; border-radius: 50%; background: var(--pink); color: #000; display: grid; place-items: center; font: 700 12px/1 var(--font-mono); flex: none; }
+  .pp__sub { display: grid; line-height: 1.2; flex: 1; min-width: 0; }
+  .pp__sub b { font-size: 16px; letter-spacing: -0.01em; }
+  .pp__sub span { font-size: 12.5px; color: #9a968d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pp__target { display: flex; background: var(--raised); border-radius: 999px; padding: 3px; }
+  .pp__target button { height: 28px; padding: 0 10px; border-radius: 999px; font: 600 12px/1 var(--font-mono); color: #9a968d; }
+  .pp__target button[aria-pressed='true'] { background: var(--paper); color: #000; }
+
+  .pp__answer { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; background: var(--raised); border-radius: 16px; padding: 12px; }
+  .pp__led { display: flex; gap: 6px; padding: 10px; background: #000; border-radius: 10px; min-width: 92px; justify-content: center; }
+  .pp__led :global(.d) { display: grid; grid-template-columns: repeat(5, 6px); grid-template-rows: repeat(7, 6px); gap: 2px; }
+  .pp__led :global(.d i) { width: 6px; height: 6px; border-radius: 50%; background: #1d1f14; transition: background 0.22s var(--ease-out), transform 0.34s var(--ease-spring); }
+  .pp__led :global(.d i.on) { background: var(--led, var(--lime)); transform: scale(1.08); }
+  .pp__v { font-size: 19px; font-weight: 650; line-height: 1.15; letter-spacing: -0.02em; }
+  .pp__why { font-size: 13px; color: #9a968d; margin-top: 4px; }
+  .pp__v, .pp__why { transition: opacity 0.22s, transform 0.22s, filter 0.22s; }
+  .pp__answer.is-swap .pp__v, .pp__answer.is-swap .pp__why { opacity: 0; transform: translateY(6px); filter: blur(3px); }
+
+  .pp__route { position: relative; height: 16px; display: flex; align-items: center; padding: 0 4px; }
+  .pp__route :global(.seg) { flex: 1; height: 4px; position: relative; }
+  .pp__route :global(.seg.att) { background: var(--pink); }
+  .pp__route :global(.seg.mis) { background: var(--pink); }
+  .pp__route :global(.seg.mis::after) { content: ''; position: absolute; right: -5px; top: -4px; width: 12px; height: 12px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 2px #000; z-index: 1; }
+  .pp__route :global(.seg.must) { background: #4a4a4a; }
+  .pp__route :global(.seg.can) { background: repeating-linear-gradient(90deg, var(--lime) 0 5px, transparent 5px 8px); }
+  .pp__route :global(.now) { width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #000; flex: none; margin: 0 -2px; z-index: 2; }
+  .pp__route :global(.end) { width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--lime); flex: none; }
+  .pp__route :global(.end.is-off) { border-color: var(--coral); }
+
+  .pp__nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .pp__nums div { display: grid; gap: 2px; }
+  .pp__nums dt { font: 500 10.5px/1.2 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: #8b877e; }
+  .pp__nums dd { font: 700 22px/1 var(--font-wide); font-stretch: 75%; font-variation-settings: 'wdth' 75; font-variant-numeric: tabular-nums; }
+  .pp__nums dd[data-can] { color: var(--lime); }
+  .pp__nums dd.is-bad { color: var(--coral); }
+
+  .pp__actions { display: flex; gap: 8px; }
+  .pp__actions button { height: 42px; border-radius: 999px; padding: 0 16px; font: 600 14px/1 var(--font-sans); transition: transform 0.15s var(--ease-out), opacity 0.2s; }
+  .pp__actions button:active { transform: scale(0.95); }
+  .pp__actions button:disabled { opacity: 0.35; cursor: not-allowed; }
+  .pp__go { background: var(--paper); color: #000; flex: 1; }
+  .pp__skip { background: transparent; color: var(--coral); box-shadow: inset 0 0 0 1.5px var(--coral); flex: 1; }
+  .pp__reset { width: 42px; padding: 0 !important; background: var(--raised); color: #f4f2ec; }
+
+  @media (max-width: 760px) {
+    .pp { grid-template-columns: 1fr; }
+    .pp__nums dd { font-size: 19px; }
+  }
+</style>

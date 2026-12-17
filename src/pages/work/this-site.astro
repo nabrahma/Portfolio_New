@@ -1,0 +1,121 @@
+---
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import Sec from '../../components/case/Sec.astro';
+import Shot from '../../components/case/Shot.astro';
+import Decision from '../../components/case/Decision.astro';
+import boot from '../../assets/work/this-site/v1-boot.png';
+import descent from '../../assets/work/this-site/v1-descent.png';
+import specimen from '../../assets/work/this-site/v2-specimen.png';
+import hero from '../../assets/work/this-site/v3-hero.png';
+import cinema from '../../assets/work/this-site/v4-hero.png';
+import heroNow from '../../assets/work/this-site/v5-hero.png';
+import mobile from '../../assets/work/this-site/v5-mobile.png';
+import ticket from '../../assets/work/this-site/v5-ticket.png';
+import curtain from '../../assets/work/this-site/v5-curtain.png';
+import ring from '../../assets/work/this-site/v5-ring.png';
+---
+
+<CaseStudy
+  slug="this-site"
+  heroKind="wide"
+  headline="My old portfolio made you wait. This one starts with the work."
+  meta={[
+    { k: 'Role', v: 'Design lead: brief, direction, critique, every cut' },
+    { k: 'Timeline', v: 'December 2026' },
+    { k: 'Platform', v: 'Website, desktop and phone' },
+    { k: 'Team', v: 'Me, with AI coding agents' },
+  ]}
+  note="Built with AI coding agents (Claude Code). I wrote the brief, chose the references, reviewed every round and decided what stayed. Sizes on this page were measured on a local build."
+  hero={heroNow}
+  heroAlt="The home page of this portfolio: the nb mark, “Nabaskar Brahma presents”, and the serif title “Design, now showing” with “showing” in orange italic, among floating project cards, a ticket stub and coloured shapes."
+>
+  <Sec id="context" n="01" label="Context" title="A portfolio is a product with one user: a hiring team in a hurry.">
+    <p class="t-lead">My portfolio wasn’t getting me interviews. So I treated it like any product I design: who uses it, what job they’re doing, and what gets in their way.</p>
+    <p>The user is a designer or recruiter with a stack of applications. They give each one a few seconds to earn a closer look. In that time they want to see real work, what I did on it, and whether it worked.</p>
+  </Sec>
+
+  <Sec id="audit" n="02" label="What was wrong" title="The old site showed off. It didn’t show the work.">
+    <p>The first version was a 3D “operating system”: a boot screen, then a long scroll scene, then the projects. I opened it again with a hiring team’s eyes.</p>
+    <div class="shot-row shot-row--2">
+      <Shot src={boot} kind="wide" title="First screen" caption="A loader counts to 100 before anything else appears." alt="The old portfolio’s first screen: the name Nabaskar Brahma with a large pixel-style counter reading 039 on a black page." />
+      <Shot src={descent} kind="wide" title="2,200 pixels down" caption="Still a scroll scene of drifting dots. No project in sight yet." alt="The old portfolio part way down the page: a pale grey screen of drifting dotted shapes and a depth gauge, with no project visible." />
+    </div>
+    <div class="cs-callout"><span class="k">Key insight</span><p>The effect was the product and the work was the extra. It proved I could build. It hid how I design.</p></div>
+  </Sec>
+
+  <Sec id="brief" n="03" label="The brief" title="Five rules, written before any screen.">
+    <ol class="cs-notes cs-numbered">
+      <li><span><b>The work is on the first screen.</b> No loader, no intro scene.</span></li>
+      <li><span><b>Every project says problem, what I did and result,</b> with a real result where one exists.</span></li>
+      <li><span><b>Case studies short enough to finish,</b> about five minutes each, with a picture in every section.</span></li>
+      <li><span><b>Show the whole range</b> companies here hire for: UX research, UI, product thinking, graphic design, and building.</span></li>
+      <li><span><b>Motion only where it explains something,</b> and none at all for people who turn motion off.</span></li>
+    </ol>
+  </Sec>
+
+  <Sec id="decisions" n="04" label="Key decisions" title="Five rounds. Each one cut what didn’t help the reader.">
+    <Decision n="01" title="Round two was clear, but crowded">
+      <p>The second version, a paper “design sheet”, put proof up front and added small playable prototypes. Reviewed with fresh eyes, it read as generic, and every screen had construction lines, labels and callouts competing with the work.</p>
+      <p>I kept the proof and the prototypes, now inside the case studies, and dropped the rest.</p>
+      <Shot slot="media" src={specimen} kind="wide" alt="The second version of the portfolio: an off-white page with a construction grid of thin lines, a wide black wordmark, small red markers, and project cards fanned below." />
+    </Decision>
+
+    <Decision n="02" title="Round three was visual, but told no story" flip>
+      <p>The third version went dark and put the work on the first screen as big coloured cards. It was easier to scan. But each section was its own gallery, and nothing carried you from one to the next.</p>
+      <Shot slot="media" src={hero} kind="wide" alt="The third version: a dark page with the headline “I design products and build them.”, a row of coloured discipline dots, and five project cards fanned along the bottom." />
+    </Decision>
+
+    <Decision n="03" title="Round four gave it a story, but said too much">
+      <p>A portfolio is a sequence someone watches, so the home page became one night at the cinema: opening titles, a ticket per case study, an intermission, B-sides. It worked. But the copy explained too much, a list repeated the tickets, and some numbers measured my effort, not the result.</p>
+      <Shot slot="media" src={cinema} kind="wide" alt="Round four’s opening titles: the headline “I design products & build them.” with “build” in yellow italic, surrounded by floating project cards, a ticket stub and coloured shapes." />
+    </Decision>
+
+    <Decision n="04" title="Round five: fewer words, my own mark" flip>
+      <p>I cut the copy until the pictures carried the story. The film opens on a studio ident, my nb mark from my other sites, then one title card: <em>Design, now showing.</em> The only button is “Get your ticket”, and it lands on ticket No. 01.</p>
+      <p>Numbers stayed only where they are outcomes, like a first prize. Cards and shapes across the page can be picked up and thrown. Nothing says so; it’s there for people who play.</p>
+      <Shot slot="media" src={heroNow} kind="wide" alt="The opening titles: the nb mark, “Nabaskar Brahma presents”, and “Design, now showing”, with one button, “Get your ticket”." />
+    </Decision>
+
+    <Decision n="05" title="A ticket for every case study">
+      <p>Each ticket carries what a hiring team needs before clicking: the platform, my role and the reading time. Clicking tears off the stub, and the project’s colour opens out of the stamp into a title card.</p>
+      <p>The case study starts under the same card and lifts it, so the move between pages feels like one shot, not a reload.</p>
+      <div slot="media" class="shot-row shot-row--2">
+        <Shot src={ticket} kind="wide" alt="A holographic cinema ticket for Presently: the app’s screen in a perforated stamp, the title PRESENTLY, a one-line description, screen, seat and runtime fields, and a stub with coloured dots and a barcode." />
+        <Shot src={curtain} kind="wide" alt="Mid-transition: the whole screen in Burrow’s blue, with “Admit one · No. 03” and BURROW in heavy white letters." />
+      </div>
+    </Decision>
+
+    <Decision n="06" title="Graphic work as a 3D ring" flip>
+      <p>T-shirts, posters, logos and channel art stand in a ring around the title. It tilts down to meet you, turns as you scroll, and you can grab it and spin it. Cards turning away show their backs. Tap one and it flies up to full size.</p>
+      <p>T-shirt designs sit on a shirt, so you see them as they were worn.</p>
+      <Shot slot="media" src={ring} kind="wide" alt="The graphic design section: “Graphic design” in the centre of a tilted 3D ring of bevelled cards, with logos facing the viewer at the front." />
+    </Decision>
+  </Sec>
+
+  <Sec id="phone" n="05" label="On a phone" title="Same order, nothing hidden.">
+    <p>On a phone the tickets stand upright with the stub at the bottom, and the ring narrows so you can swipe it round. Every section was checked at 390 pixels wide with no sideways scrolling.</p>
+    <div class="shot-row shot-row--2">
+      <Shot src={mobile} kind="phone" alt="The home page on a phone: the serif headline over three lines, two floating project cards and two shapes at the top, the intro and two buttons." />
+      <div class="cs-cards" style="--cols:1">
+        <div class="cs-card"><span class="k">Loads before you scroll</span><p><b>About 320 KB</b> on the home page, measured on a local build. Pictures further down load as you reach them.</p></div>
+        <div class="cs-card"><span class="k">Motion</span><p>Smooth scrolling and the card effects switch off when your device asks for reduced motion.</p></div>
+        <div class="cs-card cs-card--ink"><span class="k">Projects</span><p>Seven kept. Four older case studies are still online by link, but out of the way.</p></div>
+      </div>
+    </div>
+  </Sec>
+
+  <Sec id="ai" n="06" label="How I worked with AI" title="I set the brief and made the calls. Agents did the typing.">
+    <p>I built this site by directing AI coding agents. I gave them the brief, a moodboard of nine references, and a checklist of design rules. Separate agents rewrote the case studies in parallel, and others reviewed each round as critics.</p>
+    <p>The judgement stayed mine: which projects to keep, what each card should say, and what to cut when a round felt crowded. Working this way let me try five directions in the time one would usually take.</p>
+  </Sec>
+
+  <Sec id="next" n="07" label="Outcome and next" title="No results yet. Here is how I’ll know.">
+    <p>The site is new, so I can’t claim it works yet. I’ll judge it by what it was built for:</p>
+    <ul class="cs-notes">
+      <li><span><b>Interview requests</b> per application, compared with the old site.</span></li>
+      <li><span><b>Which case studies get opened,</b> and how far people read.</span></li>
+      <li><span><b>A five-minute test</b> with three designers: what do they remember about me afterwards?</span></li>
+    </ul>
+    <div class="cs-callout"><span class="k">What I learned</span><p>A portfolio is judged in seconds, by someone who isn’t trying to be impressed. Clear beats clever, and every effect has to earn its place.</p></div>
+  </Sec>
+</CaseStudy>

@@ -1,4 +1,4 @@
-import { cssVar, lenis, reduced, $ } from './core';
+import { cssVar, reduced, $ } from './core';
 import { sfx } from './sound';
 
 // One full-screen canvas does both pixel jobs:
@@ -195,8 +195,7 @@ export function initLinks() {
     if (url.pathname === location.pathname && url.search === location.search) {
       // already here (the logo on the home page): glide to the top, no reload
       e.preventDefault();
-      if (lenis) lenis.scrollTo(0, { duration: Math.min(2.4, 0.6 + scrollY / 4000) });
-      else scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+      scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
       return;
     }
     if (/\.(pdf|webm|mp4|png|jpg|zip)$/i.test(url.pathname)) return;

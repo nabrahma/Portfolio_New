@@ -1,0 +1,74 @@
+---
+// After hours: 3D renders scattered like prints and taped photos around a pinned title.
+// Each drifts at its own depth as you scroll (home.ts).
+import { getImage } from 'astro:assets';
+import { renders } from '../../data/three-d';
+import Shape from '../Shape.astro';
+const feat = renders.filter((r) => r.featured).slice(0, 8);
+// Two lanes either side of the title. Each lane drifts at one speed, so prints in a lane keep
+// their gaps and never slide over each other. x, y in % of the stage; w in vw (capped).
+const L = 0.55, R = 0.85;
+const spots = [
+  { x: 3, y: 1, w: 21, r: -5, d: L, t: 'print' },
+  { x: 73, y: 7, w: 22, r: 4, d: R, t: 'print' },
+  { x: 8, y: 26, w: 18, r: 6, d: L, t: 'tape' },
+  { x: 76, y: 32, w: 18, r: -6, d: R, t: 'tape' },
+  { x: 2, y: 51, w: 20, r: -4, d: L, t: 'print' },
+  { x: 71, y: 56, w: 21, r: 5, d: R, t: 'print' },
+  { x: 9, y: 76, w: 17, r: 3, d: L, t: 'tape' },
+  { x: 75, y: 80, w: 19, r: -5, d: R, t: 'print' },
+];
+const imgs = await Promise.all(feat.map(async (r) => ({ r, img: await getImage({ src: r.image, width: 640, format: 'webp' }) })));
+---
+
+<section class="ah" id="three" aria-labelledby="ah-h">
+  <div class="ah__stage">
+    <div class="ah__center" data-drag-through>
+      <p class="ah__k">Reel 3 · After hours</p>
+      <h2 id="ah-h" class="ah__title">3D, <em>after</em><br />hours</h2>
+      <p class="ah__text">Rooms and streets, lit in Blender.</p>
+      <a class="btn" href="/3d">See all renders <span class="arr" aria-hidden="true">→</span></a>
+    </div>
+    <ul class="ah__scatter">
+      {imgs.map(({ r, img }, i) => (
+        <li class={`ph ph--${spots[i].t}`} style={`--x:${spots[i].x}%; --y:${spots[i].y}%; --w:${spots[i].w}; --r:${spots[i].r}deg`} data-depth={spots[i].d}>
+          <a href={`/3d#${r.slug}`} class="ph__in" data-drag>
+            <img src={img.src} width={img.attributes.width} height={img.attributes.height} alt={r.alt} loading="lazy" decoding="async" />
+          </a>
+        </li>
+      ))}
+      <li class="ph ph--shape" style="--x:41%; --y:4%; --w:6; --r:0deg" data-depth="0.3" aria-hidden="true"><span class="ph__d" data-drag><Shape kind="flower" color="var(--pink)" size="100%" /></span></li>
+      <li class="ph ph--shape" style="--x:53%; --y:90%; --w:8; --r:-10deg" data-depth="0.3" aria-hidden="true"><span class="ph__d" data-drag><Shape kind="stripes" color="var(--yellow)" size="100%" /></span></li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .ah__stage { position: relative; height: 160svh; min-height: 1200px; overflow: clip; }
+  .ah__scatter :global(.shape) { width: 100%; }
+  .ah__center { position: sticky; top: 0; z-index: 5; height: 100svh; display: grid; place-content: center; justify-items: center; gap: 18px; text-align: center; padding: 0 var(--pad); pointer-events: none; }
+  .ah__center > * { pointer-events: auto; }
+  .ah__k { font: 500 12px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+  .ah__title { font: 400 clamp(64px, 11vw, 190px)/0.84 var(--font-serif); text-transform: uppercase; text-shadow: 0 10px 50px rgb(0 0 0 / 0.8); }
+  .ah__title em { color: var(--cyan); text-transform: lowercase; }
+  .ah__text { max-width: 36ch; font-size: 17px; line-height: 1.55; color: var(--ink-2); text-shadow: 0 2px 20px #000; }
+  .ah__scatter { list-style: none; position: absolute; inset: 0; z-index: 1; isolation: isolate; }
+  .ph { position: absolute; left: var(--x); top: var(--y); width: min(calc(var(--w) * 1vw), calc(var(--w) * 17px)); rotate: var(--r); }
+  .ph__in { display: block; transition: scale 0.4s var(--ease-out), rotate 0.4s var(--ease-out); }
+  .ph__in:hover, .ph__in:focus-visible { scale: 1.05; rotate: calc(var(--r) * -0.5); }
+  .ph--print .ph__in { padding: 8px 8px 26px; background: var(--paper); border-radius: 4px; box-shadow: var(--bevel-light), var(--shadow-obj); }
+  .ph--print img { box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1); }
+  .ph__d { display: block; }
+  .ph--tape .ph__in { position: relative; box-shadow: var(--shadow-obj); }
+  .ph--tape .ph__in::before { content: ''; position: absolute; left: 50%; top: -12px; width: 90px; height: 24px; translate: -50% 0; rotate: -4deg; background: rgb(255 225 77 / 0.72); mix-blend-mode: normal; }
+  .ph img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 2px; }
+  .ph--print .ph__in { position: relative; }
+
+  @media (max-width: 900px) {
+    .ah__stage { height: auto; min-height: 0; padding: 40px var(--pad) 0; }
+    .ah__center { position: static; height: auto; padding: 0 0 32px; }
+    .ah__scatter { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; }
+    .ph { position: static; width: auto; rotate: calc(var(--r) * 0.5); }
+    .ph--shape { display: none; }
+  }
+</style>

@@ -1,0 +1,94 @@
+---
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import Sec from '../../components/case/Sec.astro';
+import Shot from '../../components/case/Shot.astro';
+import Decision from '../../components/case/Decision.astro';
+import Quote from '../../components/case/Quote.astro';
+import focus from '../../assets/work/focus-forest/d-01-focus.png';
+import session from '../../assets/work/focus-forest/d-02-session.png';
+import forest from '../../assets/work/focus-forest/d-03-forest.png';
+import me from '../../assets/work/focus-forest/d-05-me.png';
+import mFocus from '../../assets/work/focus-forest/m-01-focus.png';
+import mSession from '../../assets/work/focus-forest/m-02-session.png';
+import mForest from '../../assets/work/focus-forest/m-03-forest.png';
+import build from '../../assets/work/focus-forest/repo-build-mode.png';
+import story from '../../assets/work/focus-forest/repo-story.png';
+---
+
+<CaseStudy
+  slug="focus-forest"
+  headline="One tree for every day you show up."
+  meta={[
+    { k: 'Role', v: 'Product spec, design, pixel art and code' },
+    { k: 'Timeline', v: 'Mar to Dec 2026' },
+    { k: 'Platform', v: 'Web app and installable PWA' },
+    { k: 'Team', v: 'Solo' },
+  ]}
+  hero={focus}
+  heroKind="wide"
+  heroAlt="FocusForest on desktop. A pixel-art isometric island with a cottage, the character Mio and a TODAY flag fills the left. On the right, a spiral-notebook timer with Classic 25 minutes selected, a plant picker, an optional task field and a Plant your first seed, 5 min button."
+  note="No usage data yet, so this page makes no claims about results. Live screenshots show a fresh guest island, which is empty. Two screens are from the repo’s dev mode with sample data and are labelled."
+>
+  <Sec id="context" n="01" label="Context" title="For students who study alone.">
+    <p class="t-lead">My spec’s target user is an undergraduate aged 18 to 24 who studies alone or in a small group. They fight phone distraction and procrastination, and they respond to visual progress.</p>
+    <p>Timers count minutes and then forget them. I wanted a day of focus to leave something behind: an island that holds every tree you have ever grown.</p>
+    <Shot src={mFocus} kind="phone" title="On a phone" caption="The island on top, the notebook timer and the first seed below." alt="FocusForest on a phone. The pixel-art island is on top, with the notebook timer, a plant picker and a Plant your first seed button below, and a four-tab bar at the bottom." />
+  </Sec>
+
+  <Sec id="learned" n="02" label="What shaped it" title="Three problems, and one rule that ties them together." band>
+    <p class="t-lead">The spec names three problems: chronic distraction, no accountability when you study alone, and no visible measure of consistent effort over time. Timers and to-do apps treat them one at a time and never make you care.</p>
+    <p>Caring needs a record you would hate to spoil. That raised a risk: a record people want to protect can make them anxious, or tempt them to cheat. So I wrote the rules before any screen.</p>
+    <div class="cs-callout"><span class="k">Key insight</span><p>The forest is only worth protecting if it can’t be faked, and only worth opening if it never punishes you. The rules have to do both.</p></div>
+    <Quote cite="Product spec">Every minute of focused effort should feel visible, rewarding, and worth protecting.</Quote>
+  </Sec>
+
+  <Sec id="decisions" n="03" label="Key decisions" title="Four choices about the rules and the look.">
+    <Decision n="1" title="Guest first, with a 5-minute seed">
+      <p>No account is needed to start. The first session is a 5-minute seed, so the first win comes before any sign-up. “Save your island” later brings over guest sessions up to 14 days old, and the server checks each one.</p>
+      <Shot slot="media" src={focus} kind="wide" alt="FocusForest focus screen on desktop. A pixel-art island with a cottage and Mio sits beside a notebook timer. Classic 25 is selected and the clock reads 05:00. Below are a plant picker with oak and pine unlocked and three locked species, an optional task field, and a Plant your first seed, 5 min button." />
+    </Decision>
+
+    <Decision n="2" title="Growth pays only for focused time, and it never takes back" flip>
+      <p>25 focused minutes make 1 growth, and a tree needs 4. A session you give up doesn’t count, but nothing you already earned is taken away. Deep Focus is optional: it wilts a session only if you spend over a fifth of it in other apps or tabs.</p>
+      <p>Once the timer runs, the screen empties to one sapling and a countdown. A “Park a thought” button catches stray ideas so they stop nagging.</p>
+      <Shot slot="media" src={session} kind="wide" alt="Focus mode on desktop. A small isometric island with Mio and a seed floats on a blue grid sky among clouds. A notebook timer at the bottom reads 04:56 with a progress bar. Buttons for Give up and Park a thought sit at the edges." />
+    </Decision>
+
+    <Decision n="3" title="Rest days, and leagues capped at 4 points a day">
+      <p>You bank a rest day for every 7 days in a row, up to 2. A missed day spends one instead of breaking the streak, and its plot grows moss and flowers, not a dead tree.</p>
+      <p>For competition, each week you race 25 people at your level. Points are the stages your trees reach, so a day tops out at 4 and nobody can grind past you. The server only counts a session it saw start and saw 80% of, so the record can’t be typed in.</p>
+      <Shot slot="media" src={forest} kind="wide" alt="My forest screen on desktop. The isometric island fills the view. A panel shows island score 44, leaves 0, and Days grown, Blooms and Rest days all at 0, with a Build your island button and zoom controls." caption="A new guest island: nothing grown yet, with a Rest days counter ready." />
+    </Decision>
+
+    <Decision n="4" title="Pixel art that stays sharp, with a story as the reward" flip>
+      <p>All the art is drawn in code on a palette-indexed pixel grid and shown at whole-number zoom only, so pixels never blur. Leaves earned from trees buy paths, ponds, fences and more land. Spending leaves never costs you trees.</p>
+      <p>Mio tells the story one chapter at a time. A chapter opens only after you finish a session, so it rewards focus and never a binge. No chapter asks for a streak.</p>
+      <Shot slot="media" src={build} kind="wide" title="Build mode (dev mode, sample data)" alt="Build mode with a populated island of oaks, pines and palms around a cottage and pond. A shop panel lists Expand island at 40 leaves, stone path, mossy rock, wildflowers, fence, bush and pond tile, each with a leaf price." />
+    </Decision>
+  </Sec>
+
+  <Sec id="design" n="04" label="The design" title="Notebook timer, floating island, one calm screen at a time.">
+    <p class="t-lead">The look is cobalt and lime on paper, with hard offset shadows and a pixel font. The timer is a spiral notebook. Four tabs: Focus, Forest, Ranks, Me.</p>
+    <div class="shot-row">
+      <Shot src={mFocus} kind="phone" title="Focus" alt="FocusForest on a phone, ready state: the island above the notebook timer and a Plant your first seed button." />
+      <Shot src={mSession} kind="phone" title="Focus mode" alt="FocusForest on a phone while a session runs: one small island with a seed and a countdown." />
+      <Shot src={mForest} kind="phone" title="Forest" alt="FocusForest forest tab on a phone: the isometric island with island score and a Build your island button." />
+    </div>
+    <div class="shot-row shot-row--2">
+      <Shot src={me} kind="wide" title="Me" caption="Deep Focus is off by default. Readable text swaps the pixel font for an easier one." alt="The Me page on desktop. A profile card shows streak, best, full trees, focused time and sessions, all at 0, with a Save your island button. A settings column lists Private mode, Readable text, Sounds, Deep Focus, Keep going after breaks, Session alerts and Timezone." />
+      <Shot src={story} kind="wide" title="Story (dev mode, sample data)" alt="Mio, a pixel character in a green hood, speaks in a dialogue box over a dimmed Focus screen: I’m Mio. This is the last island still alive. All those grey ones out there they died a long time ago. And trees here don’t drink water." />
+    </div>
+  </Sec>
+
+  <Sec id="outcome" n="05" label="Outcome and next" title="Live and working. No usage data yet." band>
+    <p class="t-lead">FocusForest is live, but I have no data on how people use it, so I claim no results. The spec set targets, and they are still only targets.</p>
+    <ul class="cs-notes">
+      <li><span>More than 40% of users return after day 7.</span></li>
+      <li><span>4 or more sessions per active user per week.</span></li>
+      <li><span>More than 60% of sessions have a task set.</span></li>
+      <li><span>Average streak of 4 days or more at week 4.</span></li>
+    </ul>
+    <p><b>Built it too.</b> Building it meant the honest rules could be enforced, not just promised. Sessions are checked on the server, each person’s day ends at their own midnight, and a session carries on if the signal drops.</p>
+    <div class="cs-callout"><span class="k">Lesson</span><p>The rules matter more than the art. Deciding what the forest may reward, and what it must never punish, shaped every screen after it.</p></div>
+  </Sec>
+</CaseStudy>

@@ -1,0 +1,68 @@
+---
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import Sec from '../../components/case/Sec.astro';
+import Shot from '../../components/case/Shot.astro';
+import Decision from '../../components/case/Decision.astro';
+import cover from '../../assets/work/portfolio-dev/d-01-landing.png';
+import devProject from '../../assets/work/portfolio-dev/d-04-project.png';
+import devDesk from '../../assets/work/portfolio-dev/d-03-scroll2.png';
+import gameIcons from '../../assets/work/portfolio-game/crop-icons.png';
+import gameBooks from '../../assets/work/portfolio-game/crop-books.png';
+import gameBar from '../../assets/work/portfolio-game/crop-menubar.png';
+---
+
+<CaseStudy
+  slug="portfolios"
+  headline="Two portfolios for two readers: each one shows the proof its reader looks for."
+  meta={[
+    { k: 'Role', v: 'Design, front-end and 3D' },
+    { k: 'Timeline', v: 'Dec 2026: the game site in 2 days, the developer site in about a week' },
+    { k: 'Platform', v: 'Responsive web' },
+    { k: 'Team', v: 'Solo' },
+  ]}
+  links={[{ label: 'Open the game portfolio', href: 'https://nabaskarbrahma-portfolio-game.vercel.app/' }]}
+  hero={cover}
+  heroKind="wide"
+  heroAlt="Dark developer portfolio home with the headline 'I build the tools I wish existed' above a fan of five project cards and a Ctrl K command bar."
+>
+  <Sec id="audiences" n="01" label="Two audiences" title="Different readers look for different proof.">
+    <div class="cs-prose">
+      <p>Engineering recruiters want to see tools that work. Game studios want to see art, play and craft. One generic site would serve neither. So I made two.</p>
+    </div>
+    <div class="shot-row shot-row--2">
+      <Shot src={cover} panel="#111110" title="For engineering recruiters" caption="“I build the tools I wish existed.”" alt="Developer portfolio first screen with five project cards fanned like a hand of cards." />
+      <Shot src={gameIcons} panel="#1b1a18" title="For game studios" caption="“A portfolio you walk into.”" alt="Grid of desktop program icons from the game portfolio, including player card, shader lab, bug hunt and arcade." />
+    </div>
+  </Sec>
+
+  <Sec id="developer" n="02" label="Developer site" title="Calm, direct and quick to scan.">
+    <Decision n="1" title="Give each project short notes, not a gallery">
+      <p>A recruiter has seconds. Each project page opens with the title, links and a screenshot. Then come short notes on the engineering choices behind it.</p>
+      <Shot slot="media" src={devProject} panel="#111110" kind="wide" alt="Project page for Focus Forest with title, links and a pixel-art app screenshot." />
+    </Decision>
+    <Decision n="2" title="Show live proof, and let people jump anywhere" flip>
+      <p>A desk of live widgets shows my last code push, a contribution graph and what I am playing. They update from real sources, so nothing is staged. A <b>Ctrl K</b> menu jumps to any page.</p>
+      <Shot slot="media" src={devDesk} panel="#111110" kind="wide" alt="Row of live widgets: music player, analog clock, last push and polaroid, above a large monogram footer." />
+    </Decision>
+  </Sec>
+
+  <Sec id="game" n="03" label="Game portfolio" title="A desk you scroll into, with a working desktop inside." band>
+    <Decision n="1" title="Make the desktop feel like a creative tool">
+      <p>Scrolling flies a camera into a TV. Inside is a desktop with 11 programs. Its menu bar, tabs and ruler borrow from graphics apps, so a studio feels at home. The player card has tabs for technical artist, gameplay programmer and QA tester.</p>
+      <Shot slot="media" src={gameBar} kind="graphic" panel="#cfcbc6" alt="Desktop menu bar styled like a graphics app, with a document tab, a player_card tab, a clock, a red Step outside button and a pixel ruler." />
+    </Decision>
+    <Decision n="2" title="One red on black and grey, drawn in halftone" flip>
+      <p>The look is monochrome with a single red, so the work stands out. Every object is built from simple shapes, with halftone dots and wobbly ink lines. Mobile gets its own framing and thumb-sized buttons.</p>
+      <Shot slot="media" src={gameBooks} panel="#1b1a18" kind="wide" alt="Five books on a desk in white, black, grey, red and dark grey, with project names on the spines, drawn in a halftone dot style." />
+    </Decision>
+  </Sec>
+
+  <Sec id="learned" n="04" label="What I learned" title="Lead with the work, not the effect.">
+    <div class="cs-prose">
+      <p>The game site has strong art direction. But it asks visitors to “scroll, or touch anything”. Nothing says what to do first, and heavy 3D can run slowly. A recruiter may leave before the desk opens.</p>
+      <p>The developer site is more direct. Its projects show the finished product, not the thinking. Neither site shows research or process.</p>
+    </div>
+    <div class="cs-callout"><span class="k">What changed</span><p>This portfolio puts the problem, the evidence and the decision first. Motion is there only when it explains something.</p></div>
+    <p class="cs-prose">Built it too: I designed both sites, wrote the code and made the 3D myself. Both are live.</p>
+  </Sec>
+</CaseStudy>

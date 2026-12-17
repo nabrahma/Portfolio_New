@@ -1,0 +1,57 @@
+---
+// Now showing: one ticket per case study. "Get your ticket" in the hero lands on the first one.
+import { listed } from '../../data/projects';
+import Ticket from './Ticket.astro';
+import Shape from '../Shape.astro';
+const shapes: Record<number, { k: string; c: string; s: string; cls: string }> = {
+  1: { k: 'stripe-circle', c: 'var(--cyan)', s: '140px', cls: 'slot__shape--a' },
+  3: { k: 'burst', c: 'var(--yellow)', s: '110px', cls: 'slot__shape--b' },
+  5: { k: 'checker', c: 'var(--pink)', s: '220px', cls: 'slot__shape--c' },
+};
+---
+
+<section class="prog" id="work" aria-labelledby="prog-h">
+  <div class="wrap prog__head">
+    <p class="prog__k">Reel 1 · Now showing</p>
+    <h2 id="prog-h" class="prog__title">Seven <em>stories.</em></h2>
+  </div>
+
+  <div class="reel" id="tickets">
+    {listed.map((p, i) => (
+      <div class={`slot ${i % 2 ? 'is-r' : 'is-l'}`} data-slot data-drag-bounds>
+        <span class="slot__n" aria-hidden="true" data-slot-n>{String(i + 1).padStart(2, '0')}</span>
+        {shapes[i] && <span class={`slot__shape ${shapes[i].cls}`} style={`width:${shapes[i].s}`} data-drag aria-hidden="true"><Shape kind={shapes[i].k} color={shapes[i].c} size="100%" /></span>}
+        <div class="slot__tk" data-slot-tk><Ticket p={p} n={i + 1} /></div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  /* the reel slides up over the opening like a sheet */
+  .prog { position: relative; z-index: 2; padding-top: clamp(110px, 14vw, 200px); background: var(--bg); border-radius: clamp(24px, 3vw, 44px) clamp(24px, 3vw, 44px) 0 0; box-shadow: 0 -1px 0 rgb(255 255 255 / 0.07), 0 -40px 90px rgb(0 0 0 / 0.65); }
+  .prog__head { display: grid; justify-items: center; gap: 22px; text-align: center; }
+  .prog__k { font: 500 12px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+  .prog__title { font: 400 clamp(64px, 11vw, 190px)/0.86 var(--font-serif); letter-spacing: -0.01em; text-transform: uppercase; }
+  .prog__title em { color: var(--yellow); text-transform: lowercase; }
+
+  /* the reel: tickets with room to breathe */
+  .reel { margin-top: clamp(24px, 4vw, 64px); overflow-x: clip; scroll-margin-top: 0; }
+  .slot { position: relative; display: grid; place-items: center; min-height: 100svh; padding: calc(var(--bar-h) + 24px) var(--pad) 48px; }
+  .slot__n { position: absolute; top: 50%; translate: 0 -50%; font: 400 clamp(220px, 34vw, 560px)/0.8 var(--font-serif); color: transparent; -webkit-text-stroke: 1.5px var(--line-2); pointer-events: none; user-select: none; }
+  .slot.is-l .slot__n { right: 2vw; }
+  .slot.is-r .slot__n { left: 2vw; }
+  .slot__tk { position: relative; z-index: 1; width: min(100%, 1120px); display: grid; justify-items: center; }
+  .slot.is-l .slot__tk { rotate: -1.5deg; }
+  .slot.is-r .slot__tk { rotate: 1.5deg; }
+  .slot__shape { position: absolute; z-index: 2; }
+  .slot__shape--a { right: 6vw; top: 10%; }
+  .slot__shape--b { left: 5vw; bottom: 12%; }
+  .slot__shape--c { right: 8vw; bottom: 8%; }
+
+  @media (max-width: 900px) {
+    .slot { min-height: 0; padding: 40px 16px; }
+    .slot__n { font-size: 48vw; }
+    .slot__shape { width: 70px !important; }
+  }
+</style>
