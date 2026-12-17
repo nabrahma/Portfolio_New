@@ -183,26 +183,12 @@
 .embed-frame { width: 100%; max-width: 420px; aspect-ratio: 393 / 852; border: 1px solid var(--line-strong); border-radius: 24px; }
 
 /* ---------- next project ---------- */
-.cs-next { display: block; padding-bottom: clamp(56px, 8vw, 110px); }
-.cs-next__card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; overflow: hidden; min-height: 360px; padding: clamp(28px, 4vw, 56px); border-radius: var(--r-lg); background: var(--tint); color: #14120f; transition: transform 0.5s var(--ease-out); }
-.cs-next.ink-light .cs-next__card { color: #f6f4ef; }
-.cs-next:hover .cs-next__card { transform: translateY(-6px); }
-.cs-next__text { display: grid; gap: 14px; }
-.cs-next__k { font: 600 12.5px/1 var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.8; }
-.cs-next__title { font: 400 clamp(44px, 7vw, 110px)/0.9 var(--font-serif); letter-spacing: -0.01em; }
-.cs-next__arr { display: inline-block; margin-left: 0.15em; transition: transform 0.45s var(--ease-out); }
-.cs-next:hover .cs-next__arr { transform: translateX(12px); }
-.cs-next__line { font-size: 17px; line-height: 1.45; max-width: 36ch; opacity: 0.86; }
-.cs-next__vis { align-self: end; display: grid; justify-items: center; margin-bottom: calc(-1 * clamp(28px, 4vw, 56px)); }
-.cs-next__vis.is-phone img { width: min(60%, 260px); filter: drop-shadow(0 24px 30px rgb(0 0 0 / 0.35)); }
-.cs-next__vis:not(.is-phone) img { width: 112%; max-width: none; border-radius: 12px 12px 0 0; box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.5); }
 
 @media (max-width: 1000px) {
   .cs-hero__row { grid-template-columns: minmax(0, 1fr); }
   .cs-cards, .shot-row, .cs-stats { --cols: 2 !important; }
   .cs-split, .decision { grid-template-columns: minmax(0, 1fr); }
   .decision.is-flip .decision__text { order: 0; }
-  .cs-next__card { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 700px) {
   .cs-hero__top .lines { margin-left: 0; }
@@ -222,4 +208,52 @@
   .funnel__n { font-size: 16px; }
   .funnel__bar { height: 36px; padding: 0 10px; font-size: 12px; overflow: visible; }
   .cs-band { padding: 24px 18px; }
+}
+
+/* up next: a ticket that opens into a full-bleed panel; the title runs behind it */
+.cs-next { display: block; padding-bottom: clamp(56px, 8vw, 110px); color: #14120f; }
+.cs-next.ink-light { color: #f6f4ef; }
+.cs-next__card {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); align-items: center; gap: 32px;
+  min-height: min(86svh, 820px); overflow: hidden; clip-path: inset(0 var(--pad) round 36px);
+  padding: clamp(48px, 7vw, 110px) max(calc(var(--pad) * 2), calc((100vw - 1240px) / 2));
+  background: radial-gradient(110% 90% at 78% 18%, color-mix(in srgb, var(--tint) 78%, #fff), var(--tint) 46%, color-mix(in srgb, var(--tint) 78%, #000));
+}
+.cs-next__marquee { position: absolute; inset: 50% 0 auto; translate: 0 -50%; pointer-events: none; overflow: hidden; }
+.cs-next__row { display: flex; width: max-content; font: 400 clamp(140px, 22vw, 360px)/0.9 var(--font-serif); letter-spacing: -0.02em; white-space: nowrap; opacity: 0.13; }
+.cs-next__row span { display: inline-flex; align-items: center; }
+.cs-next__row i { font-style: normal; font-size: 0.3em; margin: 0 0.5em; }
+.cs-next__text { position: relative; z-index: 2; display: grid; gap: 18px; justify-items: start; }
+.cs-next__k { font: 600 12.5px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.8; }
+.cs-next__title { font: 400 clamp(64px, 9vw, 168px)/0.86 var(--font-serif); letter-spacing: -0.015em; }
+.cs-next__line { font-size: clamp(16px, 1.3vw, 19px); line-height: 1.5; max-width: 34ch; opacity: 0.86; }
+.cs-next__vis { position: relative; z-index: 1; display: grid; justify-items: center; will-change: transform; }
+.cs-next__vis.is-phone img { width: min(72%, 330px); filter: drop-shadow(0 40px 50px rgb(0 0 0 / 0.4)); }
+.cs-next__vis:not(.is-phone) img { width: 120%; max-width: none; border-radius: 14px; box-shadow: var(--bevel-light), 0 40px 80px -24px rgb(0 0 0 / 0.55); }
+.cs-next__go {
+  position: absolute; z-index: 3; left: 0; top: 0; display: grid; place-content: center; justify-items: center; gap: 2px;
+  width: 124px; height: 124px; margin: -62px 0 0 -62px; border-radius: 50%; pointer-events: none;
+  background: #14120f; color: #f6f4ef; font: 650 15px/1 var(--font-grot); box-shadow: 0 20px 40px -12px rgb(0 0 0 / 0.5);
+  scale: 0;
+}
+.cs-next.ink-light .cs-next__go { background: #f6f4ef; color: #14120f; }
+.cs-next__go b { font-size: 22px; font-weight: 400; }
+.cs-next__notch { position: absolute; z-index: 2; top: 50%; width: 56px; height: 56px; margin-top: -28px; border-radius: 50%; background: var(--bg); }
+.cs-next__notch.is-l { left: calc(var(--pad) - 28px); }
+.cs-next__notch.is-r { right: calc(var(--pad) - 28px); }
+.cs-next__card.is-live .cs-next__notch.is-l { left: -28px; }
+.cs-next__card.is-live .cs-next__notch.is-r { right: -28px; }
+.cs-next:focus-visible { outline: none; }
+.cs-next:focus-visible .cs-next__title { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.12em; }
+/* no pointer to follow: the disc just sits in the corner */
+@media (hover: none), (pointer: coarse) {
+  .cs-next__go { left: auto; top: auto; right: calc(var(--pad) + 20px); bottom: 20px; margin: 0; width: 88px; height: 88px; scale: 1; font-size: 13px; }
+}
+@media (max-width: 900px) {
+  .cs-next__card { grid-template-columns: minmax(0, 1fr); min-height: 0; clip-path: inset(0 12px round 26px); padding: 56px calc(12px + 24px) 0; gap: 36px; }
+  .cs-next__vis:not(.is-phone) img { width: 100%; }
+  .cs-next__vis.is-phone img { width: 62%; }
+  .cs-next__notch { width: 36px; height: 36px; margin-top: -18px; top: 40%; }
+  .cs-next__notch.is-l { left: -6px; }
+  .cs-next__notch.is-r { right: -6px; }
 }

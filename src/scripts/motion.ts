@@ -17,20 +17,6 @@ export function initMotion() {
     gsap.ticker.add((t) => lenis!.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
 
-    // in-page links glide instead of jumping
-    document.addEventListener('click', (e) => {
-      const a = (e.target as Element).closest<HTMLAnchorElement>('a[href*="#"]');
-      if (!a || e.metaKey || e.ctrlKey || a.origin !== location.origin || a.pathname !== location.pathname || !a.hash) return;
-      const el = document.getElementById(decodeURIComponent(a.hash.slice(1)));
-      if (!el) return;
-      e.preventDefault();
-      const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')) || 64;
-      lenis!.scrollTo(el, { offset: a.hash === '#main' || a.hash === '#tickets' ? 0 : -bar + 1, duration: 1.4 });
-      history.pushState(null, '', a.hash);
-      if (a.hash === '#main' || a.hash === '#contact' || a.hash === '#tickets') return;
-      el.setAttribute('tabindex', '-1');
-      setTimeout(() => el.focus({ preventScroll: true }), 900);
-    });
   }
   const refresh = () => ScrollTrigger.refresh();
   document.fonts?.ready.then(refresh);

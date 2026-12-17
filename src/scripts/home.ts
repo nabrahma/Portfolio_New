@@ -288,39 +288,82 @@ function initAfterHours() {
   });
 }
 
-/* ---------- lightbox: the card's art flies up to full size ---------- */
+/* ---------- the enlarged view: the card's art flies up; arrows walk the set ---------- */
+type Piece = { src: string; w: number; h: number; title: string; kind: string; for: string; alt: string; desc: string; tee: boolean };
 function initLightbox() {
   const dlg = $<HTMLDialogElement>('[data-lightbox]');
   if (!dlg) return;
-  const img = $<HTMLImageElement>('img', dlg)!;
-  const t = $('figcaption b', dlg)!;
-  const c = $('figcaption span', dlg)!;
+  const data: Piece[] = JSON.parse($('#bs-data')?.textContent ?? '[]');
+  const img = $<HTMLImageElement>('[data-lb-img]', dlg)!;
+  const amb = $<HTMLImageElement>('[data-lb-amb]', dlg)!;
+  const info = $$<HTMLElement>('.lb__info > :not(.lb__nav)', dlg);
+  const set = (sel: string, t: string) => { $(sel, dlg)!.textContent = t; };
+  const cards = $$<HTMLButtonElement>('[data-lb]');
+  let cur = 0;
   let opener: HTMLElement | null = null;
+
+  const fill = (i: number) => {
+    cur = (i + data.length) % data.length;
+    const d = data[cur];
+    img.src = d.src; img.width = d.w; img.height = d.h; img.alt = d.alt;
+    img.classList.toggle('is-tee', d.tee);
+    amb.src = d.src;
+    set('[data-lb-kind]', d.kind);
+    set('[data-lb-title]', d.title);
+    set('[data-lb-for]', d.for);
+    set('[data-lb-desc]', d.desc);
+    set('[data-lb-n]', `${String(cur + 1).padStart(2, '0')} / ${String(data.length).padStart(2, '0')}`);
+  };
   const flyFrom = (from: DOMRect) => {
     const to = img.getBoundingClientRect();
     if (!to.width) return;
     gsap.fromTo(img, {
       x: from.left + from.width / 2 - (to.left + to.width / 2),
       y: from.top + from.height / 2 - (to.top + to.height / 2),
-      scale: Math.min(from.width / to.width, from.height / to.height),
-    }, { x: 0, y: 0, scale: 1, duration: 0.75, ease: 'expo.out' });
-    gsap.fromTo($('figcaption', dlg), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.4, delay: 0.35 });
+      scale: Math.min(from.width / to.width, from.height / to.height), autoAlpha: 1,
+    }, { x: 0, y: 0, scale: 1, duration: 0.8, ease: 'expo.out' });
+    gsap.fromTo(info, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.05, delay: 0.25, ease: 'power3.out' });
   };
-  $$<HTMLButtonElement>('[data-lb]').forEach((btn) => btn.addEventListener('click', () => {
+  const step = (dir: number) => {
+    if (reduced) { fill(cur + dir); return; }
+    gsap.timeline()
+      .to(img, { autoAlpha: 0, x: -dir * 60, duration: 0.22, ease: 'power2.in' })
+      .add(() => fill(cur + dir))
+      .fromTo(img, { autoAlpha: 0, x: dir * 60 }, { autoAlpha: 1, x: 0, duration: 0.5, ease: 'power3.out' })
+      .fromTo(info, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.03, ease: 'power3.out' }, '<');
+  };
+
+  cards.forEach((btn) => btn.addEventListener('click', () => {
     opener = btn;
-    img.src = btn.dataset.lb!;
-    img.hidden = false;
-    img.width = Number(btn.dataset.lbW);
-    img.height = Number(btn.dataset.lbH);
-    img.alt = btn.dataset.lbAlt ?? '';
-    t.textContent = btn.dataset.lbT ?? '';
-    c.textContent = btn.dataset.lbC ?? '';
+    fill(Number(btn.dataset.lb));
     dlg.showModal();
+    $<HTMLButtonElement>('[data-lb-close]', dlg)!.focus({ preventScroll: true });
     lenis?.stop();
-    if (!reduced) flyFrom(($('.cv__art', btn) ?? btn).getBoundingClientRect());
+    if (!reduced) {
+      const from = ($('.cv__art', btn) ?? btn).getBoundingClientRect();
+      if (img.complete && img.naturalWidth) flyFrom(from); else img.addEventListener('load', () => flyFrom(from), { once: true });
+    }
   }));
-  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-  dlg.addEventListener('close', () => { lenis?.start(); opener?.focus({ preventScroll: true }); });
+  $('[data-lb-prev]', dlg)!.addEventListener('click', () => step(-1));
+  $('[data-lb-next]', dlg)!.addEventListener('click', () => step(1));
+  $('[data-lb-close]', dlg)!.addEventListener('click', () => dlg.close());
+  document.addEventListener('keydown', (e) => {
+    if (!dlg.open) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+  });
+  $('[data-lb-stage]', dlg)!.addEventListener('click', (e) => { if (e.target === e.currentTarget) dlg.close(); });
+  let sx = 0;
+  dlg.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+  dlg.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+  });
+  dlg.addEventListener('close', () => {
+    lenis?.start();
+    // focus goes back to the card you were last looking at
+    (cards[cur] ?? opener)?.focus({ preventScroll: true });
+  });
 }
 
 /* ---------- the "how I work" line fills as you read along it ---------- */

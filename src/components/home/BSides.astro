@@ -32,7 +32,7 @@ const shape = (k: string) => (k === 'T-shirt' ? 'tee' : k === 'Channel art' ? 'w
         </li>
         {items.map(({ p, sm, lg }, i) => (
           <li class={`cv cv--${shape(p.kind)}`} style={`--i:${i}`} data-cover>
-            <button type="button" class="cv__card" data-lb={lg.src} data-lb-w={lg.attributes.width} data-lb-h={lg.attributes.height} data-lb-t={`${p.title} · ${p.kind}`} data-lb-c={p.for} data-lb-alt={p.alt} aria-label={`${p.kind}: ${p.title}, ${p.for}. Open larger`}>
+            <button type="button" class="cv__card" data-lb={i} aria-label={`${p.kind}: ${p.title}, ${p.for}. Open larger`}>
               <span class="cv__face cv__front">
                 <span class="cv__art">
                   {p.kind === 'T-shirt' ? (
@@ -57,13 +57,29 @@ const shape = (k: string) => (k === 'T-shirt' ? 'tee' : k === 'Channel art' ? 'w
     </div>
   </div>
 
-  <dialog class="lb" data-lightbox aria-label="Graphic, enlarged">
-    <figure class="lb__fig">
-      <img alt="" hidden />
-      <figcaption><b></b><span></span></figcaption>
-    </figure>
-    <form method="dialog"><button class="lb__x" aria-label="Close">×</button></form>
+  <dialog class="lb" data-lightbox aria-labelledby="lb-t">
+    <div class="lb__amb" aria-hidden="true"><img data-lb-amb alt="" /></div>
+    <div class="lb__stage" data-lb-stage><img data-lb-img alt="" /></div>
+    <aside class="lb__info">
+      <p class="lb__k" data-lb-kind></p>
+      <h3 id="lb-t" class="lb__t" data-lb-title></h3>
+      <dl class="lb__dl">
+        <div><dt>For</dt><dd data-lb-for></dd></div>
+        <div><dt>What’s in it</dt><dd data-lb-desc></dd></div>
+      </dl>
+      <div class="lb__nav">
+        <button type="button" data-lb-prev aria-label="Previous piece">←</button>
+        <span class="lb__n" data-lb-n aria-hidden="true"></span>
+        <button type="button" data-lb-next aria-label="Next piece">→</button>
+      </div>
+    </aside>
+    <button type="button" class="lb__x" data-lb-close aria-label="Close">×</button>
   </dialog>
+  <script type="application/json" id="bs-data" set:html={JSON.stringify(items.map(({ p, lg }) => ({
+    src: lg.src, w: lg.attributes.width, h: lg.attributes.height, title: p.title.replace(/ tee$/, ''), kind: p.kind, for: p.for, alt: p.alt,
+    desc: (() => { const d = p.alt.includes(':') ? p.alt.slice(p.alt.indexOf(':') + 1).trim() : p.alt; return d.charAt(0).toUpperCase() + d.slice(1); })(),
+    tee: p.kind === 'T-shirt',
+  })))} />
 </section>
 
 <style>
@@ -134,15 +150,37 @@ const shape = (k: string) => (k === 'T-shirt' ? 'tee' : k === 'Channel art' ? 'w
   }
   .tee img { position: absolute; left: 32%; top: 22%; width: 36%; }
 
-  /* lightbox */
-  .lb { padding: 0; border: 0; background: none; max-width: min(94vw, 1400px); max-height: 92vh; overflow: visible; color: var(--ink); }
-  .lb::backdrop { background: rgb(10 10 9 / 0.92); }
-  .lb__fig { display: grid; gap: 14px; }
-  .lb__fig img { max-width: min(94vw, 1400px); max-height: calc(92vh - 60px); width: auto; height: auto; margin: 0 auto; border-radius: 10px; box-shadow: var(--bevel), 0 40px 80px -30px #000; }
-  .lb__fig figcaption { display: flex; gap: 12px; align-items: baseline; justify-content: center; font-size: 14px; color: var(--ink-2); }
-  .lb__fig figcaption b { color: var(--ink); font-weight: 600; }
-  .lb__x { position: fixed; top: 16px; right: 16px; width: 48px; height: 48px; border-radius: 50%; background: var(--ink); color: var(--bg); font-size: 26px; line-height: 1; }
+  /* the enlarged view: the piece big over its own colour, and a side panel with only what helps */
+  .lb { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--ink); background: #0b0b0a; display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 27vw, 420px); overscroll-behavior: contain; }
+  .lb:not([open]) { display: none; }
+  .lb::backdrop { background: #0b0b0a; }
+  .lb__amb { position: absolute; inset: -15%; pointer-events: none; }
+  .lb__amb img { width: 100%; height: 100%; object-fit: cover; filter: blur(90px) saturate(1.5); opacity: 0.42; transition: opacity 0.6s; }
+  .lb__stage { position: relative; display: grid; place-items: center; min-height: 0; padding: clamp(24px, 7vh, 80px) clamp(20px, 4vw, 72px); }
+  .lb__stage img { max-width: 100%; max-height: calc(100dvh - 2 * clamp(24px, 7vh, 80px)); width: auto; height: auto; object-fit: contain; border-radius: 10px; box-shadow: var(--bevel), 0 60px 120px -40px #000; }
+  .lb__stage img.is-tee { border-radius: 0; box-shadow: none; filter: drop-shadow(0 40px 60px rgb(0 0 0 / 0.6)); }
+  .lb__info { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 22px; padding: clamp(28px, 8vh, 88px) clamp(24px, 3vw, 48px); background: rgb(17 17 16 / 0.7); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.06); }
+  .lb__k { font: 500 12px/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+  .lb__t { font: 400 clamp(44px, 4.4vw, 72px)/0.92 var(--font-serif); letter-spacing: -0.01em; }
+  .lb__dl { display: grid; gap: 18px; }
+  .lb__dl dt { font: 500 11px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+  .lb__dl dd { margin-top: 7px; font-size: 15.5px; line-height: 1.5; color: var(--ink-2); max-width: 36ch; }
+  .lb__nav { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+  .lb__nav button, .lb__x { width: 48px; height: 48px; border-radius: 50%; font-size: 20px; line-height: 1; color: var(--ink); background: rgb(255 255 255 / 0.07); box-shadow: var(--bevel); transition: background 0.2s, color 0.2s; }
+  .lb__nav button:hover, .lb__x:hover { background: var(--accent); color: var(--on-accent); }
+  .lb__n { font: 500 12px/1 var(--font-mono); letter-spacing: 0.1em; color: var(--ink-3); min-width: 6ch; text-align: center; }
+  .lb__x { position: absolute; z-index: 2; top: 16px; right: 16px; font-size: 26px; }
 
+  @media (max-width: 900px) {
+    .lb { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+    .lb__stage { padding: 72px 16px 16px; }
+    .lb__stage img { max-height: calc(100% - 8px); }
+    .lb__info { gap: 14px; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06); }
+    .lb__t { font-size: 38px; }
+    .lb__dl { grid-template-columns: 1fr; gap: 12px; }
+    .lb__dl dd { font-size: 14px; }
+    .lb__nav { position: absolute; right: 20px; top: 16px; margin: 0; }
+  }
   @media (max-width: 900px) {
     .bs__stage { --R: 66vw; --cw: 29vw; --tilt: -9deg; height: auto; min-height: 0; padding-top: 48px; display: grid; }
     .bs__head { position: static; width: auto; height: auto; overflow: visible; clip: auto; display: grid; justify-items: center; gap: 16px; text-align: center; padding: 0 var(--pad); }

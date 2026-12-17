@@ -103,17 +103,18 @@ const note2 = note ?? p.note;
     <div class="cs-body wrap" set:html={body} />
 
     <a class={`cs-next ink-${next.ink}`} href={`/work/${next.slug}`} style={`--tint:${next.tint}`} data-tx-c={next.tint} data-tx-i={next.ink === 'light' ? '#f6f4ef' : '#14120f'} data-tx-t={next.title} data-tx-k={`Admit one · No. ${String(listed.indexOf(next) + 1).padStart(2, '0')}`}>
-      <span class="wrap cs-next__wrap">
-        <span class="cs-next__card">
-          <span class="cs-next__text">
-            <span class="cs-next__k">Next project</span>
-            <span class="cs-next__title">{next.title}<span class="cs-next__arr" aria-hidden="true">→</span></span>
-            <span class="cs-next__line">{next.oneLiner}</span>
-          </span>
-          <span class={`cs-next__vis is-${next.shots[0].kind}`}>
-            <img src={nextImg.src} alt="" width={nextImg.attributes.width} height={nextImg.attributes.height} loading="lazy" />
-          </span>
+      <span class="cs-next__card" data-next>
+        <span class="cs-next__marquee" aria-hidden="true"><span class="cs-next__row" data-next-row>{Array.from({ length: 8 }, () => <span>{next.title}<i>✦</i></span>)}</span></span>
+        <span class="cs-next__text">
+          <span class="cs-next__k">Up next · No. {String(listed.indexOf(next) + 1).padStart(2, '0')}</span>
+          <span class="cs-next__title">{next.title}</span>
+          <span class="cs-next__line">{next.oneLiner}</span>
         </span>
+        <span class={`cs-next__vis is-${next.shots[0].kind}`} data-next-vis>
+          <img src={nextImg.src} alt="" width={nextImg.attributes.width} height={nextImg.attributes.height} loading="lazy" />
+        </span>
+        <span class="cs-next__go" data-next-go aria-hidden="true">Enter <b>→</b></span>
+        <i class="cs-next__notch is-l" aria-hidden="true"></i><i class="cs-next__notch is-r" aria-hidden="true"></i>
       </span>
     </a>
   </article>

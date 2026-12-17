@@ -2,7 +2,8 @@
 // section spy, light reveals, and fitting big titles. Page-specific code loads lazily.
 import { initMotion, gsap, reduced } from './motion';
 import { initTransitions, enterDelay } from './transition';
-import { initDrag } from './drag';
+import { initDrag, fine } from './drag';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => Array.from(r.querySelectorAll<T>(s));
@@ -16,7 +17,7 @@ export async function boot() {
   initFitMax();
 
   const page = document.documentElement.dataset.page;
-  if (page === 'case') enterCase();
+  if (page === 'case') { enterCase(); initNext(); }
   if (page === 'home') (await import('./home')).initHome();
   if ($('[data-pond]')) (await import('./contact')).initContact();
   initDrag();
@@ -34,6 +35,46 @@ function enterCase() {
   const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, delay: enterDelay });
   tl.from(lines, { y: 48, autoAlpha: 0, duration: 1.1, stagger: 0.07 });
   if (cover) tl.from(cover, { clipPath: 'inset(18% 8% 0% 8% round 28px)', y: 60, duration: 1.3, clearProps: 'clipPath' }, 0.2);
+}
+
+/* up next: the ticket opens to full bleed as it arrives, the title runs behind (faster while you
+   scroll), the shot drifts up, and an "Enter" disc follows the pointer */
+function initNext() {
+  const card = $('[data-next]');
+  if (!card) return;
+  const row = $('[data-next-row]', card)!;
+  const go = $('[data-next-go]', card)!;
+  if (reduced) return;
+  card.classList.add('is-live');
+  gsap.fromTo(card, { clipPath: 'inset(9% 10% 9% 10% round 64px)' }, {
+    clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none',
+    scrollTrigger: { trigger: card, start: 'top bottom', end: 'top 25%', scrub: 1 },
+  });
+  gsap.fromTo($('[data-next-vis]', card), { yPercent: 30, rotate: 5 }, {
+    yPercent: -4, rotate: -3, ease: 'none',
+    scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom bottom', scrub: 1 },
+  });
+  const run = gsap.to(row, { xPercent: -50, duration: 40, ease: 'none', repeat: -1 });
+  ScrollTrigger.create({
+    trigger: card, start: 'top bottom', end: 'bottom top',
+    onUpdate: (st) => {
+      run.timeScale(Math.min(8, 1 + Math.abs(st.getVelocity()) / 220));
+      gsap.to(run, { timeScale: 1, duration: 1.2, ease: 'power2.out', overwrite: true, delay: 0.05 });
+    },
+  });
+  if (!fine) return;
+  const x = gsap.quickTo(go, 'x', { duration: 0.5, ease: 'power3.out' });
+  const y = gsap.quickTo(go, 'y', { duration: 0.5, ease: 'power3.out' });
+  card.addEventListener('pointermove', (e) => {
+    const r = card.getBoundingClientRect();
+    x(e.clientX - r.left); y(e.clientY - r.top);
+  });
+  card.addEventListener('pointerenter', (e) => {
+    const r = card.getBoundingClientRect();
+    gsap.set(go, { x: e.clientX - r.left, y: e.clientY - r.top });
+    gsap.to(go, { scale: 1, duration: 0.5, ease: 'back.out(2)' });
+  });
+  card.addEventListener('pointerleave', () => gsap.to(go, { scale: 0, duration: 0.35, ease: 'power2.in' }));
 }
 
 /* the bar gets a backdrop once you scroll, hides while you read down, returns when you scroll up */

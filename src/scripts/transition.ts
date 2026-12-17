@@ -2,8 +2,10 @@
 // - A ticket opens the curtain from its own stamp, in the project's colour, and its title
 //   rises on it like a title card. The case study starts under the same card and lifts it.
 // - Every other internal link wipes a plain curtain (with the nb mark) up from the bottom.
+// - Links within the page: a short hop glides; a long one (back to top, the nav, "Say hi")
+//   wipes the curtain across in the direction of travel, jumps underneath, and lifts.
 // The next page starts covered before first paint (inline script in Base.astro), so there's no flash.
-import { gsap, reduced, lenis } from './motion';
+import { gsap, reduced, lenis, ScrollTrigger } from './motion';
 
 const KEY = 'nb-tx';
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
@@ -55,7 +57,7 @@ export function initTransitions() {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = (e.target as Element).closest<HTMLAnchorElement>('a[href]');
     if (!a || a.target === '_blank' || a.hasAttribute('download') || a.origin !== location.origin) return;
-    if (a.pathname === location.pathname && (a.hash || a.href.endsWith('#'))) return; // in-page: Lenis glides
+    if (a.pathname === location.pathname && (a.hash || a.href.endsWith('#'))) { inPage(e, a); return; }
     if (/\.(pdf|zip|png|jpe?g|webp|svg)$/i.test(a.pathname)) return;
     e.preventDefault();
     const d = a.dataset;
@@ -118,4 +120,58 @@ function lift(kind: string) {
     tl.to($('.tx__mark', c), { autoAlpha: 0, scale: 0.9, duration: 0.3 }, 0.05);
   }
   tl.to(c, { clipPath: above(), duration: 0.9, ease: 'expo.inOut' }, kind === 'ticket' ? 0.55 : 0.15);
+}
+
+/* ---------- within the page ---------- */
+const NO_FOCUS = ['#main', '#contact', '#tickets', ''];
+
+function inPage(e: MouseEvent, a: HTMLAnchorElement) {
+  const id = decodeURIComponent(a.hash.slice(1));
+  const el = id ? document.getElementById(id) : null;
+  if (id && !el) return;
+  e.preventDefault();
+  const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')) || 64;
+  const flush = !el || a.hash === '#main' || a.hash === '#tickets';
+  const y = el ? Math.max(0, el.getBoundingClientRect().top + scrollY + (flush ? 0 : -bar + 1)) : 0;
+  history.pushState(null, '', a.hash || location.pathname);
+  const land = () => {
+    if (!el || NO_FOCUS.includes(a.hash)) return;
+    el.setAttribute('tabindex', '-1');
+    el.focus({ preventScroll: true });
+  };
+  if (Math.abs(y - scrollY) < innerHeight * 1.2) {
+    lenis?.scrollTo(y, { duration: 1.1 });
+    setTimeout(land, 900);
+  } else wipe(y, land);
+}
+
+/** cover, jump, uncover: the curtain travels the way the page would have */
+function wipe(y: number, done?: () => void) {
+  if (busy || !curtain) return;
+  busy = true;
+  const c = curtain;
+  const down = y > scrollY;
+  c.dataset.kind = 'plain';
+  c.style.setProperty('--tx-c', 'var(--bg-2)');
+  c.style.setProperty('--tx-i', 'var(--ink)');
+  const mark = $('.tx__mark', c)!;
+  lenis?.stop();
+  gsap.set(c, { visibility: 'visible', pointerEvents: 'auto', clipPath: down ? below() : above() });
+  gsap.timeline({
+    defaults: { ease: 'expo.inOut' },
+    onComplete: () => {
+      gsap.set(c, { visibility: 'hidden', pointerEvents: 'none', clearProps: 'clipPath' });
+      busy = false;
+      done?.();
+    },
+  })
+    .to(c, { clipPath: full(), duration: 0.6 })
+    .fromTo(mark, { autoAlpha: 0, scale: 0.8, y: down ? 20 : -20 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.35, ease: 'expo.out' }, '-=0.25')
+    .add(() => {
+      lenis?.start();
+      if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y);
+      ScrollTrigger.update();
+    })
+    .to(mark, { autoAlpha: 0, y: down ? -20 : 20, duration: 0.25, ease: 'power2.in' }, '+=0.12')
+    .to(c, { clipPath: down ? above() : below(), duration: 0.7 }, '-=0.1');
 }
