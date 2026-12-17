@@ -9,7 +9,7 @@ import { site } from '../../data/site';
 import Shape from '../Shape.astro';
 import Mark from '../Mark.astro';
 
-const lines = [['Design,'], ['now', '*showing*']];
+const lines = [['Screens'], ['people', '*get*']];
 const card = async (slug: string, w: number) => {
   const p = listed.find((x) => x.slug === slug)!;
   const s = p.shots[0];
@@ -63,7 +63,7 @@ const at = (s: { x: number; y: number; w: number; r: number; m?: number[] }) =>
 
   <div class="open__in" data-open-in data-drag-through>
     <div class="open__k has-mark" aria-hidden="true"><span class="open__mark"><Mark /></span></div>
-    <h1 id="hero-h" class="open__h" aria-label="Design, now showing." data-splitline>
+    <h1 id="hero-h" class="open__h" aria-label="Screens people get." data-splitline>
       {lines.map((ln) => (
         <span class="open__line" aria-hidden="true">
           {ln.map((w) => {

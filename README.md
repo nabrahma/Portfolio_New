@@ -19,7 +19,7 @@ Deploy `dist/` to any static host (Vercel, Netlify, Cloudflare Pages). `site` in
 
 ## What's on the home page
 
-1. **Opening titles.** The nb mark and “Design, now showing” in a big serif; letters turn italic under the cursor. Project cards, a ticket stub and shapes float around it, placed on a 1600 × 900 frame that scales with the smaller side of the screen so nothing ever lands on anything else (`spots` and `bits` in `Hero.astro`; `m` = phone spot). The first scroll holds the opening still and pushes the camera in: one shared zoom from the centre, the title splits, then the reel slides up over it like a sheet. “Get your ticket” lands on ticket No. 01.
+1. **Opening titles.** The nb mark and “Screens people get” in a big serif; letters turn italic under the cursor. Project cards, a ticket stub and shapes float around it, placed on a 1600 × 900 frame that scales with the smaller side of the screen so nothing ever lands on anything else (`spots` and `bits` in `Hero.astro`; `m` = phone spot). The first scroll holds the opening still and pushes the camera in: one shared zoom from the centre, the title splits, then the reel slides up over it like a sheet. “Get your ticket” lands on ticket No. 01.
 2. **Now showing.** One holographic ticket per case study: Presently, Margin, Burrow, Focus Forest, ThriftUp, Portfolios, This portfolio.
 3. **Intermission + B-sides.** Graphic design as a 3D ring of cards: T-shirts (on a shirt), a poster, logos, channel art and an album cover. Scroll, drag or tab to turn it; tap to enlarge.
 4. **After hours.** 3D renders scattered around a pinned title; link to all of them at `/3d`.
