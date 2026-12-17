@@ -41,7 +41,7 @@ export const resume = {
     {
       title: 'Graphic Designer',
       org: 'College festivals, bands, esports teams and creators',
-      when: '2024 – 2025',
+      when: '2021 – 2025',
       bullets: [
         'Designed the official T-shirts for Infotsav’24 and Infotsav’25 and the Urja’25 poster for ABV-IIITM’s tech and sports festivals.',
         'Designed logos for esports teams (Boro Hari, LFR, Inspire), the album cover for Drifters’ “Monot”, and YouTube channel art for Xensei and NnzZYy.',
@@ -112,7 +112,7 @@ export const resume = {
     { k: 'Product and UX', v: 'Product specs, user research (interviews, review analysis, usability walkthroughs), information architecture, wireframing, prototyping, UX writing' },
     { k: 'UI and visual', v: 'Interaction and motion design, design systems, visual design, graphic design, logos, pixel art, 3D environments and lighting' },
     { k: 'Building', v: 'Designs and ships own web and Windows apps; directs AI coding agents to build and review' },
-    { k: 'Tools', v: 'Figma, Blender, Claude Code' },
+    { k: 'Tools', v: 'Figma, Adobe Photoshop, Adobe Illustrator, Blender; Claude Code and agent skills' },
   ],
 
   // the one award (1st prize, ThriftUp) sits in its project line, so no separate section
