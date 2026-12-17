@@ -14,6 +14,7 @@ const shown = (href: string) => (href.startsWith('http') ? href.replace(/^https?
 const linkedin = site.socials.find((s) => s.label === 'LinkedIn')?.href ?? '';
 const behance = site.socials.find((s) => s.label === 'Behance')?.href ?? '';
 const artstation = site.socials.find((s) => s.label === 'ArtStation')?.href ?? '';
+const github = site.socials.find((s) => s.label === 'GitHub')?.href ?? '';
 const pdf = '/Nabaskar-Brahma-UX-Resume.pdf';
 // the PDF is generated locally (npm run resume) and kept out of git; without it, print this page
 const hasPdf = existsSync(`public${pdf}`);
@@ -25,12 +26,12 @@ const hasPdf = existsSync(`public${pdf}`);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{site.name} — Résumé</title>
-    <meta name="description" content={`${site.name}: UX designer résumé. ${resume.summary}`} />
+    <meta name="description" content={`${site.name}: product designer, UX/UI and design engineer. Résumé.`} />
     <link rel="icon" href="/favicon.svg" />
   </head>
   <body>
     <nav class="bar" aria-label="Résumé actions">
-      <a href="/">← NB—OS</a>
+      <a href="/">← Portfolio</a>
       {hasPdf ? <a href={pdf} download>Download PDF ↓</a> : <button type="button" onclick="window.print()">Print / Save as PDF ↓</button>}
     </nav>
 
@@ -41,7 +42,7 @@ const hasPdf = existsSync(`public${pdf}`);
         <p class="contact">
           {resume.location} | <a href={`mailto:${site.email}`}>{site.email}</a> | Portfolio: <a href={base || '/'}>{host}</a>
           <br />
-          LinkedIn: <a href={linkedin}>{shown(linkedin)}</a> | Behance: <a href={behance}>{shown(behance)}</a> | 3D: <a href={artstation}>{shown(artstation)}</a>
+          LinkedIn: <a href={linkedin}>{shown(linkedin)}</a> | GitHub: <a href={github}>{shown(github)}</a> | Behance: <a href={behance}>{shown(behance)}</a> | 3D: <a href={artstation}>{shown(artstation)}</a>
         </p>
         <p class="summary">{resume.summary}</p>
       </header>
@@ -57,19 +58,6 @@ const hasPdf = existsSync(`public${pdf}`);
       </section>
 
       <section>
-        <h2>Projects</h2>
-        {resume.projects.map((e: Entry) => (
-          <div class="entry">
-            <p class="row">
-              <span><strong>{e.title}</strong>{e.meta && <> | {e.meta}</>}</span>
-              <span>{e.link && <><a class="link" href={abs(e.link.href)}>{e.link.href}</a> | </>}{e.when}</span>
-            </p>
-            <ul>{e.bullets.map((b) => <li>{b}</li>)}</ul>
-          </div>
-        ))}
-      </section>
-
-      <section>
         <h2>Experience</h2>
         {resume.experience.map((e: Entry) => (
           <div class="entry">
@@ -77,7 +65,19 @@ const hasPdf = existsSync(`public${pdf}`);
               <span><strong>{e.title}</strong>{e.org && <>, {e.org}</>}{e.meta && <> | {e.meta}</>}</span>
               <span>{e.when}</span>
             </p>
-            <ul>{e.bullets.map((b) => <li>{b}</li>)}</ul>
+            {e.bullets.length > 0 && <ul>{e.bullets.map((b) => <li>{b}</li>)}</ul>}
+          </div>
+        ))}
+      </section>
+      <section>
+        <h2>Projects</h2>
+        {resume.projects.map((e: Entry) => (
+          <div class="entry">
+            <p class="row">
+              <span><strong>{e.title}</strong>{e.meta && <> | {e.meta}</>}</span>
+              <span>{e.link && <><a class="link" href={abs(e.link.href)}>{e.link.href}</a> | </>}{e.when}</span>
+            </p>
+            {e.bullets.length > 0 && <ul>{e.bullets.map((b) => <li>{b}</li>)}</ul>}
           </div>
         ))}
       </section>
@@ -87,10 +87,12 @@ const hasPdf = existsSync(`public${pdf}`);
         {resume.skills.map((s) => <p class="skill"><strong>{s.k}:</strong> {s.v}</p>)}
       </section>
 
+      {resume.achievements.length > 0 && (
       <section>
-        <h2>Achievements and Leadership</h2>
+        <h2>Awards</h2>
         <ul>{resume.achievements.map((a) => <li>{a}</li>)}</ul>
       </section>
+      )}
     </main>
   </body>
 </html>

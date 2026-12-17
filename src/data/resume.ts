@@ -1,8 +1,11 @@
 // The résumé, as data. /resume renders it, and `npm run resume` prints it to a one-page PDF.
-// Rules it follows (see reports/UX intern resume for Google.md):
+// Rules it follows (see reports/UX intern resume for Google.md, plus 2026 research on
+// product, design-engineer and AI-native designer hiring):
 //   one column, live text, standard headings, every link also written out as text,
 //   Google's X-Y-Z bullets ("accomplished X, as measured by Y, by doing Z"),
-//   the posting's own words where they're true, and no number that can't be defended.
+//   the posting's own words where they're true, and only outcome numbers that can be defended.
+//   Only what the portfolio itself shows: every line traces to a page on the site, so the
+//   two never disagree.
 
 export interface Entry {
   title: string;
@@ -14,58 +17,17 @@ export interface Entry {
 }
 
 export const resume = {
-  headline: 'UX Designer | Interaction and Motion Design',
-  location: 'Gwalior, India (open to Bengaluru)',
+  headline: 'Product Designer | UX/UI | Design Engineer',
+  location: 'Gwalior, India',
   summary:
-    'Product design student who applies user-centered design: starting from user interviews and real user data, then designing user flows, wireframes and interactive prototypes in Figma. Strong in interaction, visual and motion design; also a 3D generalist.',
+    'Product designer who researches, designs and builds. Shipped a student attendance app, a Windows disk cleaner and a focus-timer game, each solo from research to release, and led this portfolio’s redesign while directing AI coding agents. Also a graphic designer and a 3D artist.',
 
   education: [
     {
-      title: 'Integrated B.Tech in Information Technology + MBA (5-year dual degree, full-time)',
+      title: 'Integrated B.Tech in Information Technology + MBA',
       org: 'ABV-Indian Institute of Information Technology and Management (ABV-IIITM), Gwalior',
-      when: '2023 – Expected 2028',
+      when: 'Expected 2028',
       bullets: [],
-    },
-  ] as Entry[],
-
-  projects: [
-    {
-      title: 'Margin',
-      meta: 'Lecture study companion, Android | Solo: research and design',
-      when: '2026',
-      link: { label: 'case study', href: '/work/margin' },
-      bullets: [
-        'Turned 10,657 public app reviews and forum posts into a 607-post evidence base by hand-coding 935 of them, then tested 7 hypotheses against it (4 confirmed, 2 rejected) before designing anything.',
-        'Designed an offline-first lecture player where every note is pinned to its timestamp, prioritised by the top finding: 177 of 607 posts (29%) were about offline use and downloads.',
-      ],
-    },
-    {
-      title: 'Ruko',
-      meta: 'Scam safety in UPI payments for parents 45+ | Solo: research and design',
-      when: 'Oct 2026',
-      link: { label: 'case study', href: '/work/ruko' },
-      bullets: [
-        'Ran 6 user interviews with adults aged 48–68 and a comparison test of 3 warning messages; 0 of 6 chose the generic warning and 5 of 6 had a habit of clearing pop-ups.',
-        'Designed a stop screen that names the exact rupee amount, explains the risk in the user’s language and offers one tap to call family, prototyped end to end as an interactive Figma flow.',
-      ],
-    },
-    {
-      title: 'ThriftUp',
-      meta: 'E-commerce site with a clothing buy-back program | Solo designer',
-      when: '2024',
-      link: { label: 'case study', href: '/work/thriftup' },
-      bullets: [
-        'Won 1st Prize in the Winter UI/UX Project Competition 2024 by designing 50+ screens end to end: personas, information architecture, wireframes, a design system and high-fidelity UI.',
-      ],
-    },
-    {
-      title: 'What if…?',
-      meta: 'Interaction and motion design prototypes, iOS',
-      when: '2026',
-      link: { label: 'prototypes', href: '/work/what-if' },
-      bullets: [
-        'Built 3 interactive prototypes in Figma (Smart Animate, interactive components, variables, tuned springs), each answering one gesture question with a single native transition.',
-      ],
     },
   ] as Entry[],
 
@@ -73,40 +35,86 @@ export const resume = {
     {
       title: 'Product Design Intern',
       org: 'Hygge Energy',
-      meta: 'Sustainable energy management',
-      when: 'Nov 2025 – Jan 2026',
-      bullets: [
-        'Designed user flows, wireframes and dashboard screens for an energy management product, and refined its mobile app interactions for clarity and consistency.',
-      ],
+      when: '2025 – 2026',
+      bullets: [],
     },
     {
-      title: 'UI/UX Designer',
-      org: 'Infotsav, ABV-IIITM’s technology and cultural festival',
+      title: 'Graphic Designer',
+      org: 'College festivals, bands, esports teams and creators',
       when: '2024 – 2025',
       bullets: [
-        'Led the 2025 website redesign for usability, accessibility and visual consistency, after designing UI components and layouts for the 2024 site.',
+        'Designed the official T-shirts for Infotsav’24 and Infotsav’25 and the Urja’25 poster for ABV-IIITM’s tech and sports festivals.',
+        'Designed logos for esports teams (Boro Hari, LFR, Inspire), the album cover for Drifters’ “Monot”, and YouTube channel art for Xensei and NnzZYy.',
+      ],
+    },
+  ] as Entry[],
+
+  projects: [
+    {
+      title: 'Presently',
+      meta: 'Attendance app, mobile web | Solo: research, design, build',
+      when: '2026',
+      link: { label: 'case study', href: '/work/presently' },
+      bullets: [
+        'Shipped an app that opens on the answer students need, “can I skip today?”, with 0 taps: it judges each subject against the 75% exam rule, forecasts to the end of term, and works offline.',
+        'Took it through five design rounds, dropping each for a stated reason, rather than pooling subjects into one misleading average.',
       ],
     },
     {
-      title: 'Freelance UI and Graphic Designer',
-      org: 'Student events and small businesses',
-      when: '2020 – Present',
+      title: 'Margin',
+      meta: 'Lecture player, Android | Solo: research, UX, UI, prototype',
+      when: '2026',
+      link: { label: 'case study', href: '/work/margin' },
       bullets: [
-        'Designed brand identities, social media graphics and landing-page prototypes in Figma and Framer.',
+        'Cut walkthrough failures from 9 of 13 steps to 0 by redesigning an offline-first lecture player where every note is pinned to its second.',
+        'Grounded the design in public app reviews and student forum posts, testing my assumptions against them before drawing a screen.',
+      ],
+    },
+    {
+      title: 'Burrow',
+      meta: 'Disk cleaner, Windows | Solo: UX writing, design, build',
+      when: '2026',
+      link: { label: 'case study', href: '/work/burrow' },
+      bullets: [
+        'Shipped a cleaner that explains every item before deletion, with nothing ticked for you, Cancel as the default, undo for every run, and folders like Documents refused outright.',
+      ],
+    },
+    {
+      title: 'Focus Forest',
+      meta: 'Focus timer game, web | Solo: product spec, design, pixel art, build',
+      when: '2026',
+      link: { label: 'case study', href: '/work/focus-forest' },
+      bullets: [
+        'Wrote the product rules before any screen (no account to start, growth only for focused time, rest days that protect a streak), then drew the pixel art and shipped it.',
+      ],
+    },
+    {
+      title: 'ThriftUp',
+      meta: 'Second-hand fashion store, website | Solo: research, IA, UI, design system',
+      when: '2024',
+      link: { label: 'case study', href: '/work/thriftup' },
+      bullets: [
+        'Won 1st prize in the Winter UI/UX Project Competition 2024 with personas, information architecture, wireframes and a design system, including a 4-step way to sell clothes back.',
+      ],
+    },
+    {
+      title: 'This portfolio',
+      meta: 'Website and design system | Design lead, AI coding agents building',
+      when: '2026',
+      link: { label: 'case study', href: '/work/this-site' },
+      bullets: [
+        'Ran five design rounds around what a hiring team scans for, setting the brief and making every cut while directing AI coding agents (Claude Code) to build and review each round.',
       ],
     },
   ] as Entry[],
 
   skills: [
-    { k: 'UX', v: 'User-centered design, user interviews, concept testing, qualitative coding, hypothesis testing, user flows, wireframing, information architecture, interactive prototyping, design systems, accessibility' },
-    { k: 'Visual and motion', v: 'Interaction design, visual design, motion design, graphic design, branding, 3D environments and lighting' },
-    { k: 'Tools', v: 'Figma, Framer, Adobe Illustrator, Adobe Photoshop, Blender' },
-    { k: 'Technical', v: 'HTML, CSS, Python, C#, C++, MySQL, Unity, Unreal Engine' },
+    { k: 'Product and UX', v: 'Product specs, user research (interviews, review analysis, usability walkthroughs), information architecture, wireframing, prototyping, UX writing' },
+    { k: 'UI and visual', v: 'Interaction and motion design, design systems, visual design, graphic design, logos, pixel art, 3D environments and lighting' },
+    { k: 'Building', v: 'Designs and ships own web and Windows apps; directs AI coding agents to build and review' },
+    { k: 'Tools', v: 'Figma, Blender, Claude Code' },
   ],
 
-  achievements: [
-    '1st Prize, Winter UI/UX Project Competition 2024 (ThriftUp).',
-    '3D artwork selected for ABV-IIITM’s annual magazine three years running (2023, 2024, 2025).',
-    'Design volunteer for Aurora, ABV-IIITM’s cultural festival (2023–2024): posters, graphics and branding.',
-  ],
+  // the one award (1st prize, ThriftUp) sits in its project line, so no separate section
+  achievements: [] as string[],
 };
